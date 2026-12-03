@@ -1,5 +1,5 @@
 /* Service worker: caches only the app shell. API data is never stored. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'vlt-shell-' + VERSION;
 const SHELL = [
   './',

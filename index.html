@@ -21,12 +21,14 @@
   --gb:#dcfce7;--yb:#fef9c3;--rb:#fee2e2;--nb:#e2e8f0;
   --w0:#94a3b8;--w1:#16a34a;--w2:#65a30d;--w3:#ca8a04;--w4:#ea580c;--w5:#dc2626;--wn:#cbd5e1;
   --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+  --t0:#94a3b8;--t1:#fdba74;--t2:#f97316;--t3:#c2410c;--t4:#9333ea;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0b1220;--card:#121a2b;--ink:#e6ebf4;--mut:#93a3bb;--line:#1f2a40;--soft:#18223a;--acc:#6ea0ff;
   --g:#34d399;--y:#facc15;--r:#f87171;--n:#64748b;
   --gb:#06301f;--yb:#3a3208;--rb:#3d1414;--nb:#1e293b;
   --w0:#64748b;--w1:#34d399;--w2:#a3e635;--w3:#facc15;--w4:#fb923c;--w5:#f87171;--wn:#334155;
+  --t0:#64748b;--t1:#fdba74;--t2:#fb923c;--t3:#ea580c;--t4:#c084fc;
   --shadow:none;}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -121,6 +123,22 @@ a{color:var(--acc)}
 .skel{height:120px;border-radius:18px;background:linear-gradient(90deg,var(--soft),var(--card),var(--soft));background-size:200% 100%;animation:sk 1.4s infinite}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 .fine{font-size:12px;color:var(--mut);text-align:center;margin:22px 8px 0}
+.tc0{--tc:var(--t0)}.tc1{--tc:var(--t1)}.tc2{--tc:var(--t2)}.tc3{--tc:var(--t3)}.tc4{--tc:var(--t4)}
+.tcell{display:inline-flex;flex-direction:column;align-items:center;gap:0;border:0;background:none;padding:2px 1px;border-radius:10px;min-width:40px}
+.tcell.sel{outline:2px solid var(--ink);outline-offset:-1px}
+.tcell svg{display:block}
+.tcl{font-size:10.5px;font-weight:700;color:var(--ink);height:13px;line-height:13px}
+.tpill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 6px;font-size:12px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--tc) 20%,transparent);border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);color:var(--ink)}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 2px}
+@media(min-width:720px){.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tk{background:var(--soft);border-radius:12px;padding:8px 10px;border-left:4px solid var(--tc,var(--t0))}
+.tk .l{font-size:11px;color:var(--mut)}.tk .v{font-weight:800;font-size:16px;line-height:1.2}.tk .s{font-size:11px;color:var(--mut)}
+.thr{flex:none;width:62px;border-radius:12px;padding:6px 3px 5px;text-align:center;font-size:12px;background:var(--soft);border-top:4px solid var(--tc,var(--t0))}
+.thr .t{font-weight:700}.thr .v{font-weight:800;font-size:15px}.thr .s{color:var(--mut);font-size:11px}
+.thr svg{margin:1px auto 0;display:block}
+.thr.off{opacity:.55}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:4px}
+.tag.win{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
 </style>
 </head>
 <body>
@@ -151,10 +169,19 @@ a{color:var(--acc)}
   </div>
   <div class="card" id="detail" hidden style="margin-top:12px"></div>
 
+  <h2>Termiche · qualità e tetto <small>stima dai profili dei modelli</small></h2>
+  <p class="lead">Qui si valuta <b>quanto saranno buone le termiche</b>, non se è volabile: il giudizio di volo resta il semaforo sopra. Un giorno può essere volabile con termiche assenti (volo di pendio) oppure avere termiche forti ma essere sconsigliato (vento, temporali). Cella = intensità stimata + tetto utile in km s.l.m.; tocca per orario, motivi e modelli.</p>
+  <div class="card" style="padding:6px 4px">
+    <div class="scroll" id="thmatrix"><div class="skel" style="margin:8px"></div></div>
+  </div>
+  <div class="leg" id="thleg"></div>
+  <div class="card" id="tdetail" hidden style="margin-top:12px"></div>
+
   <h2>Föhn · pressione nord-sud</h2>
   <div class="card" id="foehn"><span class="small">Caricamento…</span></div>
 
   <details><summary>Tutte le stazioni nella zona (misure ora)</summary><div id="allst" class="scroll small" style="margin-top:8px">Caricamento…</div></details>
+  <details><summary>Termiche: formule e limiti</summary><div id="thmethod" class="small" style="margin-top:8px"></div></details>
   <details><summary>Come funziona la valutazione</summary><div id="method" class="small" style="margin-top:8px"></div></details>
   <details><summary>Decolli e fonti dei dati</summary><div id="spotsInfo" class="small scroll" style="margin-top:8px"></div></details>
   <details><summary>Nota su burnair</summary><div id="burnair" class="small" style="margin-top:8px"></div></details>
@@ -353,11 +380,8 @@ function evaluateSpot(spot, loc, gInd, P, nowKey){
     const reasons=keys.slice(0, c===0?1:2).map(k=>(c===0?'Attenzione: ':'')+reasonText(k,coll[k],spot));
     const ws=win.map(h=>h.ws), gs=win.map(h=>h.wg);
     const best=greens.map(h=>h.h);
-    const lapse=median(win.map(h=>h.g&&h.g.lapse)), swMax=Math.max(0,...win.map(h=>isNum(h.sw)?h.sw:0));
-    let term='debole'; if(isNum(lapse)){ if(lapse>=7&&swMax>=500) term='buona'; else if(lapse>=5.5&&swMax>=350) term='moderata'; }
     const pos=[];
     if(c===0){ pos.unshift('Vento al decollo '+fmtRange(ws)+' km/h, raffiche max '+Math.round(Math.max(...gs.filter(isNum),...ws.filter(isNum)))+' km/h; ore migliori '+hoursRange(best)); }
-    pos.push('Termica stimata: '+term+(isNum(lapse)?' (gradiente 850–700 hPa '+lapse.toFixed(1)+' °C/km, radiazione max '+Math.round(swMax)+' W/m²)':''));
     return {date:d, di, c, conf, perModel, reasons, pos, past, greens:greens.length, nWin:win.length};
   });
   return {spot, hours, days, models, elev:S.elev};
@@ -369,6 +393,205 @@ function evaluateAll(locs, profileKey, now){
   const res = SPOTS.map((sp,k)=>{ const S=seriesFor(locs[k]); const g=globalIndicators(S,nord,sud); return evaluateSpot(sp,locs[k],g,P,nowKey); });
   return {res, nowKey, dates: res[0].days.map(d=>d.date), nord, sud};
 }
+// ===================== TERMICHE (stima a parcella, modelli Open-Meteo) =====================
+// Modelli con profili in quota (le temperature a 925–500 hPa mancano in ICON-CH1/CH2): ICON-D2 (48 h), ECMWF IFS, GFS.
+const TH_MODELS = [
+  {id:'icon_d2',      nome:'ICON-D2', desc:'DWD 2 km, ~48 h'},
+  {id:'ecmwf_ifs025', nome:'ECMWF',   desc:'ECMWF IFS 0.25°, 15 giorni'},
+  {id:'gfs_seamless', nome:'GFS',     desc:'NOAA GFS, 16 giorni (con altezza strato limite)'},
+];
+const TH_LEVELS = [925,900,850,800,700,600,500];
+const TH_VARS = ['temperature_2m','dew_point_2m','shortwave_radiation','cloud_cover_low','cloud_cover_mid','cloud_cover_high','cape','lifted_index',
+  'snow_depth','boundary_layer_height','freezing_level_height','wind_speed_10m','wind_speed_850hPa','wind_speed_700hPa']
+  .concat(TH_LEVELS.flatMap(l=>['temperature_'+l+'hPa','geopotential_height_'+l+'hPa']));
+const TH = {
+  gamma:9.8,                 // gradiente adiabatico secco, K/km
+  fH:0.25, fHsnow:0.05, snowFull:0.10, // frazione della radiazione globale che diventa flusso di calore sensibile (suolo libero / innevato da ≥10 cm)
+  excBase:0.5, excGain:1.5, excH:200, excMin:0.3, excMax:3.0, // eccesso di temperatura della bolla: 0.5 + 1.5·H/200 K, limitato a 0.3–3 K
+  rhoCp:1.05*1005,           // ρ·cp a ~1500 m, J/(m³·K)
+  swMin:60,                  // sotto questa radiazione (W/m²) niente termiche
+  wClass:[0.6,1.3,2.2],      // soglie di w* (m/s): debole / moderata / forte
+  depthNone:200, depthWeak:350, // spessore (m sopra il decollo) sotto cui niente / al più debole
+  windR0:3, windR1:9, windAbs0:20, windMax:40, // vento medio nello strato: fattore = min(1−(R−3)/6, 1−(U−20)/20), con R = (U in m/s)/w*; ≥ 40 km/h zero
+  ovCape:600, ovCapeLi:300, ovLi:-2, // sovrasviluppo: CAPE ≥ 600 J/kg, oppure CAPE ≥ 300 con LI ≤ −2
+  winStart:9, winEnd:18, winterSunElev:30, minHours:2, ovFrom:12, // il sovrasviluppo conta dalle 12:00: CAPE alta al mattino non è ancora un pericolo
+};
+const TH_CLASS = ['assente','debole','moderata','forte','sovrasviluppo'];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function mean(a){a=a.filter(isNum); return a.length? a.reduce((x,y)=>x+y,0)/a.length : null;}
+function thSeries(loc){
+  const out={time:loc.hourly.time, elev:loc.elevation, m:{}};
+  for(const m of TH_MODELS){
+    const o={}; let any=false;
+    for(const v of TH_VARS){ const a=loc.hourly[v+'_'+m.id]; o[v]=a||[]; if(v==='temperature_700hPa'&&a&&a.some(isNum)) any=true; }
+    if(any) out.m[m.id]=o;
+  }
+  return out;
+}
+function sunNoonElev(lat, dateStr){ // altezza massima del sole (gradi), da declinazione media
+  const d=new Date(dateStr+'T12:00:00Z'), doy=Math.floor((d-Date.UTC(d.getUTCFullYear(),0,0))/86400000);
+  const dec=23.44*Math.sin(2*Math.PI*(284+doy)/365);
+  return 90-Math.abs(lat-dec);
+}
+// profilo ambiente: punto al decollo (T a 2 m) + livelli di pressione sopra il terreno
+function thProfile(s,i,z0,Ts){
+  const pts=[{z:z0,T:Ts,L:0}];
+  for(const L of TH_LEVELS){ const T=s['temperature_'+L+'hPa'][i], z=s['geopotential_height_'+L+'hPa'][i]; if(isNum(T)&&isNum(z)&&z>z0+100) pts.push({z,T,L}); }
+  pts.sort((a,b)=>a.z-b.z);
+  return pts;
+}
+// intersezione tra la bolla (adiabatica secca, T2m + eccesso) e il profilo ambiente (lineare a tratti)
+function thParcel(pts, exc){
+  const G=TH.gamma/1000, z0=pts[0].z, Tp0=pts[0].T+exc;
+  const diff=(p)=>Tp0-G*(p.z-z0)-p.T;
+  let top=null, seg=-1;
+  for(let j=0;j<pts.length-1;j++){
+    const da=diff(pts[j]), db=diff(pts[j+1]);
+    if(da>0&&db<=0){ top=pts[j].z+(pts[j+1].z-pts[j].z)*da/(da-db); seg=j; break; }
+  }
+  const capped = top===null; if(capped){ top=pts[pts.length-1].z; seg=pts.length-2; }
+  const lapseSeg = seg>=0 ? (pts[seg].T-pts[seg+1].T)/(pts[seg+1].z-pts[seg].z)*1000 : null;
+  let inv=null; for(let j=0;j<pts.length-1;j++){ if(pts[j+1].T>=pts[j].T){ inv={z1:pts[j].z,z2:pts[j+1].z,dT:pts[j+1].T-pts[j].T}; break; } }
+  return {top, capped, lapseSeg, inv};
+}
+function thClassify(weff, depth){
+  let c = weff<TH.wClass[0]?0 : weff<TH.wClass[1]?1 : weff<TH.wClass[2]?2 : 3;
+  if(!isNum(depth) || depth<TH.depthNone) c=0; else if(depth<TH.depthWeak) c=Math.min(c,1);
+  return c;
+}
+// una singola ora per un modello. Ritorna null se mancano i dati di base
+function thHourModel(s,i,z0,hh){
+  if(hh===undefined) hh=12;
+  const T=s.temperature_2m[i], Td=s.dew_point_2m[i], sw=s.shortwave_radiation[i];
+  if(!isNum(T)||!isNum(Td)||!isNum(sw)) return null;
+  const cape=s.cape[i], li=s.lifted_index[i], snow=isNum(s.snow_depth[i])?s.snow_depth[i]:0;
+  const o={sw, T, Td, cape:isNum(cape)?cape:null, li:isNum(li)?li:null, snow, fz:s.freezing_level_height[i],
+    ccl:s.cloud_cover_low[i], ccm:s.cloud_cover_mid[i], cch:s.cloud_cover_high[i], blh:s.boundary_layer_height[i]};
+  o.base = z0+125*(T-Td);
+  const sf=Math.min(1,snow/TH.snowFull); o.H = (TH.fH*(1-sf)+TH.fHsnow*sf)*Math.max(0,sw);
+  if(sw<TH.swMin){ Object.assign(o,{sun:false,cls:0,weff:0,wstar:0,top:null,depth:null,usable:null,cu:false,ov:false,ovRaw:false,f:1,U:null,exc:0}); return o; }
+  o.sun=true;
+  o.exc = clamp(TH.excBase+TH.excGain*o.H/TH.excH, TH.excMin, TH.excMax);
+  const pts=thProfile(s,i,z0,T);
+  if(pts.length<2) return null;
+  const P=thParcel(pts,o.exc); o.top=P.top; o.capped=P.capped; o.lapseSeg=P.lapseSeg; o.inv=P.inv;
+  o.depth=o.top-z0;
+  // gradiente ambiente dal decollo a 850/700 hPa (°C/km), se il livello è sopra il terreno
+  for(const L of [850,700]){ const p=pts.find(q=>q.L===L); o['lapse'+L]= p? (T-p.T)/(p.z-z0)*1000 : null; }
+  const zi = (isNum(o.blh)&&o.blh>0)? o.blh : o.depth; o.zi=zi; o.ziSrc=(isNum(o.blh)&&o.blh>0)?'BLH':'parcella';
+  const wth=o.H/TH.rhoCp; o.wstar = Math.cbrt(9.81/(T+273.15)*wth*Math.max(zi,0));
+  // vento medio nello strato (10 m + livelli sotto tetto+500 m) → rapporto vento/w*
+  const winds=[s.wind_speed_10m[i]];
+  for(const L of [850,700]){ const w=s['wind_speed_'+L+'hPa'][i], z=s['geopotential_height_'+L+'hPa'][i]; if(isNum(w)&&isNum(z)&&z>z0+100&&z<=o.top+500) winds.push(w); }
+  o.U=mean(winds); o.Umax=Math.max(...winds.filter(isNum));
+  const R=isNum(o.U)? (o.U/3.6)/Math.max(o.wstar,0.3) : 0; o.R=R;
+  o.f = !isNum(o.U)?1 : Math.min(clamp(1-(R-TH.windR0)/(TH.windR1-TH.windR0),0,1), clamp(1-(o.U-TH.windAbs0)/(TH.windMax-TH.windAbs0),0,1));
+  o.weff=o.wstar*o.f;
+  o.cu = o.top>o.base;                     // cumuli: il tetto secco supera la base di condensazione
+  o.usable = o.cu? Math.min(o.top,o.base) : o.top;
+  o.ovRaw = isNum(o.cape) && (o.cape>=TH.ovCape || (o.cape>=TH.ovCapeLi && isNum(o.li) && o.li<=TH.ovLi));
+  o.ov = o.ovRaw && hh>=TH.ovFrom;
+  o.cls = o.ov?4:thClassify(o.weff,o.depth);
+  return o;
+}
+function runs(hs, pred){ // più lunga sequenza consecutiva di ore (array di {h}) che soddisfa pred
+  let best=[], cur=[];
+  for(const x of hs){ if(pred(x) && (!cur.length || x.h===cur[cur.length-1].h+1)) cur.push(x); else { if(cur.length>best.length) best=cur; cur=pred(x)?[x]:[]; } }
+  return cur.length>best.length? cur : best;
+}
+function evaluateThermalSpot(spot, loc, nowKey){
+  const S=thSeries(loc), times=S.time, ids=Object.keys(S.m), z0=S.elev;
+  const hours=[];
+  for(let i=0;i<times.length;i++){
+    const per={}; for(const id of ids){ const e=thHourModel(S.m[id],i,z0,+times[i].slice(11,13)); if(e) per[id]=e; }
+    const arr=Object.values(per); if(!arr.length){ hours.push(null); continue; }
+    const med=k=>median(arr.map(e=>e[k]));
+    const n=arr.length, sun=arr.filter(e=>e.sun).length>n/2;
+    const h={i,time:times[i],date:times[i].slice(0,10),h:+times[i].slice(11,13),per,n,sun,
+      sw:med('sw'), H:med('H'), exc:med('exc'), wstar:med('wstar'), weff:med('weff'), f:med('f'), U:med('U'), top:med('top'), depth:med('depth'), usable:med('usable'), base:med('base'),
+      cape:med('cape'), li:med('li'), snow:med('snow'), fz:med('fz'), ccl:med('ccl'), ccm:med('ccm'), cch:med('cch'), blh:med('blh'), lapse700:med('lapse700'), lapse850:med('lapse850')};
+    const ovN=arr.filter(e=>e.ov).length;
+    h.ov = ovN>= (n<=2?1:2);
+    h.cu = arr.filter(e=>e.cu).length>n/2;
+    h.cls = !sun?0 : (h.ov?4:thClassify(h.weff,h.depth));
+    h.agree = arr.filter(e=>e.cls===h.cls).length/n;
+    hours.push(h);
+  }
+  const dates=[...new Set(times.map(t=>t.slice(0,10)))];
+  const days=dates.map((d,di)=>{
+    const win=hours.filter(h=>h&&h.date===d&&h.h>=TH.winStart&&h.h<=TH.winEnd);
+    const sunH=win.filter(h=>h.sun);
+    const past = nowKey && (d+'T'+String(TH.winEnd).padStart(2,'0')) < nowKey;
+    const noonElev=sunNoonElev(spot.lat,d), winter=noonElev<TH.winterSunElev;
+    if(!win.length) return {date:d,di,c:null};
+    if(!sunH.length) return {date:d,di,c:0,noSun:true,winter,noonElev,conf:2,past,reasons:['Radiazione solare quasi nulla in tutta la giornata: niente termiche utilizzabili'],best:[],bestTxt:'',wPeak:0,ceil:null,top:null,base:null,cu:false,ovHours:[],n:ids.length};
+    const peakHs=[...sunH].sort((a,b)=>b.weff-a.weff).slice(0,3);
+    const wPeak=mean(peakHs.map(h=>h.weff)), dPeak=median(peakHs.map(h=>h.depth));
+    const ovHours=sunH.filter(h=>h.ov).map(h=>h.h);
+    let c = ovHours.length>=TH.minHours? 4 : thClassify(wPeak,dPeak);
+    // finestra migliore: ore consecutive moderate/forti (non sovrasviluppo); altrimenti ore deboli
+    let best=runs(sunH,h=>h.cls===2||h.cls===3);
+    if(best.length<TH.minHours) best=runs(sunH,h=>h.cls>=1&&h.cls<=3);
+    if(c===0) best=[];
+    const ref = best.length? best : peakHs;
+    const ceil=median(ref.map(h=>h.usable)), top=median(ref.map(h=>h.top)), base=median(ref.map(h=>h.base));
+    const cu = ref.filter(h=>h.cu).length>ref.length/2;
+    // fiducia: accordo dei modelli sulla classe del giorno + accordo orario
+    const perModel={};
+    for(const id of ids){ const hs=sunH.filter(h=>h.per[id]&&h.per[id].sun); if(hs.length<3){continue;}
+      const top3=[...hs].sort((a,b)=>b.per[id].weff-a.per[id].weff).slice(0,3);
+      const ov=hs.filter(h=>h.per[id].ov).length>=TH.minHours;
+      perModel[id]= ov?4:thClassify(mean(top3.map(h=>h.per[id].weff)), median(top3.map(h=>h.per[id].depth))); }
+    const pm=Object.values(perModel), agreeDay=pm.length? pm.filter(x=>x===c).length/pm.length : 0;
+    const avgAgree=sunH.reduce((a,h)=>a+h.agree,0)/sunH.length;
+    const score=0.5*agreeDay+0.5*avgAgree; let conf=score>=0.75&&pm.length>=3?3:(score>=0.5?2:1);
+    if(di>=3) conf=Math.min(conf,2); if(pm.length<2) conf=1;
+    const swMax=Math.max(...sunH.map(h=>h.sw)), ccAvg=mean(sunH.map(h=>Math.max(h.ccl||0,h.ccm||0,h.cch||0)));
+    const reasons=thReasons({spot,c,sunH,ref,peakHs,ovHours,winter,noonElev,swMax,ccAvg,cu,ceil,top,base,wPeak});
+    return {date:d,di,c,conf,perModel,reasons,past,winter,noonElev,best:best.map(h=>h.h),bestTxt:best.length?hoursRange(best.map(h=>h.h)):'',
+      wPeak,ceil,top,base,cu,ovHours,swMax,ccAvg,n:ids.length,nPm:pm.length};
+  });
+  return {spot,hours,days,models:ids,elev:z0};
+}
+function thReasons(x){
+  const r=[]; const {spot,c,sunH,ref,ovHours,winter,noonElev,swMax,ccAvg,cu,ceil,top,base,wPeak}=x;
+  const hrs=(a)=>hoursRange([...new Set(a)].sort((p,q)=>p-q));
+  const capeMax=Math.max(0,...sunH.map(h=>isNum(h.cape)?h.cape:0));
+  if(ovHours.length) r.push([1,'Rischio sovrasviluppo/temporali '+hrs(ovHours)+' (CAPE fino a '+Math.round(capeMax)+' J/kg): le termiche diventano forti e poi temporalesche, da evitare nel pomeriggio']);
+  const fMin=Math.min(...ref.map(h=>h.f)), uRef=median(ref.map(h=>h.U));
+  if(fMin<0.5) r.push([2,'Vento medio nello strato ~'+Math.round(uRef)+' km/h: termiche strappate e turbolente (vento/w* alto)']);
+  else if(fMin<0.85) r.push([5,'Vento medio ~'+Math.round(uRef)+' km/h: termiche un po’ inclinate e disturbate']);
+  const depthRef=median(ref.map(h=>h.depth));
+  if(c<=1 && isNum(depthRef) && depthRef<TH.depthWeak+150) r.push([3,'Aria stabile: la bolla sale solo ~'+Math.round(depthRef/10)*10+' m sopra il decollo (tetto ~'+Math.round(top/50)*50+' m)']);
+  const snow=median(sunH.map(h=>h.snow));
+  if(isNum(snow)&&snow>=0.02) r.push([4,'Neve al suolo nel modello ('+Math.round(snow*100)+' cm): il terreno si scalda poco']);
+  if(isNum(ccAvg)&&ccAvg>=70) r.push([3,'Molta nuvolosità ('+Math.round(ccAvg)+'%): radiazione massima '+Math.round(swMax)+' W/m²']);
+  if(winter) r.push([6,'Sole basso (altezza a mezzogiorno ~'+Math.round(noonElev)+'°, radiazione max '+Math.round(swMax)+' W/m²): termiche deboli e brevi; i modelli usano la radiazione su superficie piana, i versanti esposti a sud ricevono di più']);
+  if(c>=1 && c<4){
+    if(cu) r.push([5,'Cumuli: base ~'+Math.round(base/50)*50+' m, il tetto utile è limitato dalla base']);
+    else if(isNum(base)) r.push([7,'Termiche secche (senza cumuli): base di condensazione ~'+Math.round(base/50)*50+' m oltre il tetto, si sale “alla cieca”: guarda polvere, uccelli, altri piloti']);
+  }
+  if(c>=2 && c<4){ const l7=median(ref.map(h=>h.lapse700)); if(isNum(l7)) r.push([8,'Gradiente decollo–700 hPa '+l7.toFixed(1)+' °C/km (secco-adiabatico = 9,8): più è alto più le termiche salgono']); }
+  const fz=median(sunH.map(h=>h.fz)); if(isNum(fz) && fz<spot.alt+400) r.push([9,'Zero termico a ~'+Math.round(fz/50)*50+' m: freddo al decollo']);
+  if(!r.length) r.push([9,c===0?'Condizioni stabili o poco soleggiate: termiche assenti':'Riscaldamento sufficiente per termiche, tetto ~'+Math.round(ceil/50)*50+' m']);
+  return r.sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);
+}
+function evaluateThermals(thLocs, now){
+  const nowKey=localKey(now||new Date());
+  const res=SPOTS.map((sp,k)=>evaluateThermalSpot(sp,thLocs[k],nowKey));
+  return {res, nowKey, dates:res[0].days.map(d=>d.date)};
+}
+function buildThermalUrl(){
+  const pts=SPOTS.map(s=>[s.lat,s.lon]);
+  return 'https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0]).join(',')+'&longitude='+pts.map(p=>p[1]).join(',')+
+    '&hourly='+TH_VARS.join(',')+'&models='+TH_MODELS.map(m=>m.id).join(',')+'&forecast_days='+FORECAST_DAYS+'&timezone=Europe%2FZurich';
+}
+async function fetchThermalData(){
+  const r=await fetch(buildThermalUrl());
+  if(!r.ok) throw new Error('Open-Meteo HTTP '+r.status+' '+(await r.text()).slice(0,200));
+  const j=await r.json(); return Array.isArray(j)? j : [j];
+}
+// ===================== fine TERMICHE =====================
 // Stazioni MeteoSvizzera (valori 10 min): CSV VQHA80
 async function fetchSMN(){
   const r=await fetch('https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv'); if(!r.ok) throw new Error('SMN HTTP '+r.status);
@@ -479,8 +702,8 @@ function windClass(v){ if(!isNum(v)) return 'wn'; if(v<3) return 'w0'; if(v<10) 
 const $=s=>document.querySelector(s);
 const QS=new URLSearchParams(location.search);
 const FORCE_DAY=QS.get('forza_giorno')==='1'; // SOLO per test: tratta l'ora corrente come di giorno
-const state={locs:null, ev:null, sel:null, fcAt:null, stations:null, liveAt:null, liveErr:null, hist:{}, histAt:{}, smn:null, picks:[], now:[]};
-const CACHE_KEY='vlt_cache_v1';
+const state={thLocs:null, thEv:null, thErr:null, locs:null, ev:null, sel:null, fcAt:null, stations:null, liveAt:null, liveErr:null, hist:{}, histAt:{}, smn:null, picks:[], now:[]};
+const CACHE_KEY='vlt_cache_v1', CACHE_KEY_TH='vlt_cache_th_v1';
 const CL=['Volabile','Con riserva','Sconsigliato'];
 const NOWL=['Volabile ora','Marginale','Sconsigliato'];
 const CONF=['','bassa','media','alta'];
@@ -592,7 +815,82 @@ function renderMatrix(){
     h+='</tr>';
   });
   h+='</tbody></table>'; $('#matrix').innerHTML=h;
-  document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{ state.sel={k:+b.dataset.k, di:+b.dataset.di}; renderMatrix(); renderDetail(state.sel.k,state.sel.di); $('#detail').scrollIntoView({behavior:'smooth',block:'start'}); });
+  document.querySelectorAll('#matrix .cell').forEach(b=>b.onclick=()=>selectCell(+b.dataset.k,+b.dataset.di,'#detail'));
+}
+function selectCell(k,di,target){
+  state.sel={k,di}; renderMatrix(); renderThermalMatrix(); renderDetail(k,di); renderThermalDetail();
+  $(target).scrollIntoView({behavior:'smooth',block:'start'});
+}
+// ---------- TERMICHE: interfaccia ----------
+const THL=['assente','debole','moderata','forte','sovrasviluppo'];
+const THL_LONG=['Termiche assenti','Termiche deboli','Termiche moderate','Termiche forti','Rischio sovrasviluppo'];
+const it1=(v)=>isNum(v)? v.toFixed(1).replace('.',',') : '–';
+const r50=(v)=>isNum(v)? Math.round(v/50)*50 : null;
+const kmTxt=(v)=>isNum(v)? (v/1000).toFixed(1).replace('.',',') : '–';
+function thIcon(c,w){
+  w=w||24; const col='var(--t'+c+')', n=c===4?3:c;
+  const bars=[0,1,2].map(j=>{ const h=6+j*5, on=j<n; return '<rect x="'+(2+j*8)+'" y="'+(21-h)+'" width="6" height="'+h+'" rx="2" fill="'+(on?col:'none')+'" stroke="'+col+'" stroke-width="'+(on?0:1.7)+'" opacity="'+(on?1:.65)+'"/>'; }).join('');
+  const bolt=c===4?'<path d="M25 1 L19 11 H23 L20 20 L29 8 H24 Z" fill="var(--t4)"/>':'';
+  return '<svg width="'+w+'" height="'+Math.round(w*22/30)+'" viewBox="0 0 30 22" aria-hidden="true">'+bars+bolt+'</svg>';
+}
+function renderThermalLegend(){
+  $('#thleg').innerHTML=[0,1,2,3,4].map(c=>'<span style="display:inline-flex;align-items:center;gap:4px">'+thIcon(c,20)+THL[c]+'</span>').join('')+'<span>numero = tetto utile (km s.l.m.)</span><span>●●● fiducia (accordo tra modelli)</span>';
+}
+function renderThermalMatrix(){
+  const box=$('#thmatrix'); if(!box) return; const ev=state.thEv;
+  if(!ev){ box.innerHTML= state.thErr? '<div class="small" style="padding:10px">Termiche non disponibili: '+esc(state.thErr)+'</div>' : '<div class="skel" style="margin:8px"></div>'; return; }
+  let h='<table class="mx"><thead><tr><th>Decollo</th>'; ev.dates.forEach((d,di)=>h+='<th>'+dayLabel(d,di)+'</th>'); h+='</tr></thead><tbody>';
+  ev.res.forEach((r,k)=>{
+    h+='<tr><td><div class="spn">'+esc(r.spot.nome)+'</div><div class="spm">'+r.spot.alt+' m</div></td>';
+    r.days.forEach((d,di)=>{
+      if(d.c===null){ h+='<td><span class="dot cn" style="margin:auto" title="nessun dato"></span></td>'; return; }
+      const sel=state.sel&&state.sel.k===k&&state.sel.di===di?' sel':'';
+      const lab= d.c===0?'–' : d.c===4?'⚡' : kmTxt(r50(d.ceil));
+      const tip=THL_LONG[d.c]+(d.c>=1&&d.c<4&&isNum(d.ceil)?', tetto utile ~'+r50(d.ceil)+' m':'')+(d.bestTxt?', finestra '+d.bestTxt:'')+' – fiducia '+CONF[d.conf];
+      h+='<td><button class="tcell tc'+d.c+sel+'" data-k="'+k+'" data-di="'+di+'" title="'+esc(tip)+'" aria-label="'+esc(r.spot.nome+' '+dayLabel(d.date,di)+': '+tip)+'" style="'+(d.past?'opacity:.5':'')+'">'+thIcon(d.c,26)+'<span class="tcl">'+lab+'</span><span class="conf">'+DOTS[d.conf]+'</span></button></td>';
+    });
+    h+='</tr>';
+  });
+  box.innerHTML=h+'</tbody></table>';
+  box.querySelectorAll('.tcell').forEach(b=>b.onclick=()=>selectCell(+b.dataset.k,+b.dataset.di,'#tdetail'));
+}
+function thermalLine(k,di){ // riga sintetica per la scheda di volo (indicatore separato)
+  const ev=state.thEv; if(!ev) return ''; const d=ev.res[k].days[di]; if(!d||d.c===null) return '';
+  return '<div class="small" style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>Termiche (indicatore separato):</span><span class="tpill tc'+d.c+'">'+thIcon(d.c,20)+THL[d.c]+'</span>'+(d.c>=1&&d.c<4&&isNum(d.ceil)?'<span>tetto ~'+r50(d.ceil)+' m</span>':'')+(d.bestTxt?'<span>'+d.bestTxt+'</span>':'')+'<a href="#tdetail" onclick="event.preventDefault();$(\'#tdetail\').scrollIntoView({behavior:\'smooth\'})">dettaglio</a></div>';
+}
+function renderThermalDetail(){
+  const el=$('#tdetail'); if(!el) return;
+  if(!state.sel||!state.thEv){ el.hidden=true; return; }
+  const {k,di}=state.sel; const r=state.thEv.res[k], d=r.days[di], sp=r.spot; el.hidden=false;
+  if(!d||d.c===null){ el.innerHTML='<div class="sn">'+esc(sp.nome)+'</div><div class="small">Nessun dato termico per questo giorno.</div>'; return; }
+  let h='<div class="hd"><div><div class="sn">Termiche – '+esc(sp.nome)+' – '+dayLabel(d.date,di)+' '+d.date.split('-').reverse().join('.')+'</div><div class="sm">Stima da ICON-D2, ECMWF, GFS · finestra '+TH.winStart+'–'+(TH.winEnd+1)+'h</div></div><span class="tpill tc'+d.c+'">'+thIcon(d.c,22)+THL_LONG[d.c]+'</span></div>';
+  const kv=(l,v,sub,c)=>'<div class="tk tc'+(c===undefined?d.c:c)+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';
+  const useful = d.c>=1&&d.c<4, showCeil=(useful||(d.c===4&&d.best&&d.best.length>0))&&isNum(d.ceil);
+  h+='<div class="tgrid">'+
+    kv('Tetto utile', showCeil? '~'+r50(d.ceil)+' m' : '–', showCeil? (d.c===4?'nella finestra sicura · ':'')+'tetto secco ~'+r50(d.top)+' m (+'+Math.max(0,Math.round((d.top-r.elev)/50)*50)+' m sul decollo)' : (d.c===4?'nessuna finestra sicura':'poco o niente sopra il decollo'), showCeil?undefined:0)+
+    kv('Base cumuli', (useful||showCeil)&&isNum(d.base)? (d.cu?'~'+r50(d.base)+' m':'nessun cumulo'):'–', (useful||showCeil)&&isNum(d.base)? (d.cu? 'tetto limitato dalla base':'termiche secche (blu); base teorica ~'+r50(d.base)+' m') : '', d.cu&&(useful||showCeil)?2:0)+
+    kv('Finestra migliore', d.bestTxt||'nessuna', d.c===4&&d.ovHours.length?'sovrasviluppo '+hoursRange(d.ovHours):(d.winter?'giornata invernale':''), d.bestTxt?2:0)+
+    kv('Intensità (w*)', isNum(d.wPeak)? it1(d.wPeak)+' m/s':'–', (d.c===0&&d.wPeak>=TH.wClass[0]?'limitata dallo spessore (aria stabile) · ':'picco, indicativo · ')+'fiducia '+CONF[d.conf]+' '+DOTS[d.conf])+'</div>';
+  h+='<ul class="why">'+d.reasons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  // striscia oraria
+  const hrs=r.hours.filter(x=>x&&x.date===d.date&&x.h>=8&&x.h<=19);
+  h+='<div class="sm" style="margin-top:8px">Andamento orario (intensità, w* in m/s, tetto utile e base in km)</div><div class="hours">'+hrs.map(x=>{
+    const inBest=d.best&&d.best.includes(x.h);
+    if(!x.sun) return '<div class="thr tc0 off"><div class="t">'+x.h+':00</div>'+thIcon(0,22)+'<div class="s">sole basso</div><div class="s">–</div><div class="s">–</div></div>';
+    return '<div class="thr tc'+x.cls+'" title="'+THL[x.cls]+'"><div class="t">'+x.h+':00'+(inBest?' ★':'')+'</div>'+thIcon(x.cls,26)+'<div class="v">'+it1(x.weff)+'</div><div class="s">'+(x.cls===0?'–':(x.cls===4?'⚡ CAPE '+Math.round(x.cape||0):'tetto '+kmTxt(x.usable)))+'</div><div class="s">base '+kmTxt(x.base)+'</div></div>';
+  }).join('')+'</div>';
+  h+='<div class="small">★ = ore della finestra migliore. w* = velocità convettiva stimata (m/s) dopo la correzione per il vento; non è la salita al variometro. Ora svizzera.</div>';
+  // modelli all'ora di picco
+  const sunHs=r.hours.filter(x=>x&&x.date===d.date&&x.sun&&x.h>=TH.winStart&&x.h<=TH.winEnd); const pk=(sunHs.sort((a,b)=>b.weff-a.weff)[0])||hrs.find(x=>x.h===13);
+  if(pk){
+    h+='<div class="stt scroll" style="margin-top:10px"><table class="mt"><thead><tr><th>Modello · ore '+pk.h+'</th><th>Classe</th><th>w*</th><th>Tetto</th><th>Base</th><th>ΔT lancio–700</th><th>CAPE</th></tr></thead><tbody>';
+    for(const m of TH_MODELS){ const e=pk.per[m.id]; if(!e){ h+='<tr><td title="'+m.desc+'">'+m.nome+'</td><td colspan="6" class="small" style="text-align:left">non disponibile</td></tr>'; continue; }
+      h+='<tr><td title="'+m.desc+'">'+m.nome+'</td><td><span class="tpill tc'+e.cls+'" style="padding:1px 8px">'+THL[e.cls]+'</span></td><td>'+it1(e.weff)+'</td><td>'+(e.top==null?'–':Math.round(e.top/50)*50+' m')+'</td><td>'+Math.round(e.base/50)*50+' m</td><td>'+(isNum(e.lapse700)?it1(e.lapse700)+' °C/km':'–')+'</td><td>'+(isNum(e.cape)?Math.round(e.cape):'–')+'</td></tr>'; }
+    h+='</tbody></table></div>';
+    const g=pk.per.gfs_seamless; h+='<div class="small" style="margin-top:6px">T 2 m '+it1(median(Object.values(pk.per).map(e=>e.T)))+' °C · radiazione '+Math.round(pk.sw)+' W/m² · flusso di calore stimato '+Math.round(pk.H)+' W/m² · eccesso bolla '+it1(pk.exc)+' K · vento medio nello strato '+(isNum(pk.U)?Math.round(pk.U)+' km/h':'–')+(g&&isNum(g.blh)?' · strato limite GFS '+Math.round(g.blh)+' m':'')+(isNum(pk.fz)?' · zero termico '+Math.round(pk.fz/50)*50+' m':'')+'</div>';
+  }
+  h+='<div class="small" style="margin-top:6px">Stima da modelli a griglia (2–28 km), senza radiosondaggi locali: indica la tendenza, non il variometro. Formule e limiti: “Termiche: formule e limiti”.</div>';
+  el.innerHTML=h;
 }
 function arrowTxt(d){ return isNum(d)?'<span style="display:inline-block;transform:rotate('+((d+180)%360)+'deg)">↑</span>':''; }
 function renderDetail(k,di){
@@ -601,7 +899,7 @@ function renderDetail(k,di){
   let h='<div class="hd"><div><div class="sn">'+esc(sp.nome)+' – '+dayLabel(d.date,di)+' '+d.date.split('-').reverse().join('.')+'</div><div class="sm">Previsione modelli, finestra 10–17h</div></div><span class="pill c'+d.c+'">'+CL[d.c]+'</span></div>';
   h+='<div class="sm" style="margin-top:6px">Fiducia '+CONF[d.conf]+' '+DOTS[d.conf]+(d.past?' · finestra di volo già passata':'')+'</div>';
   const lines = d.c===0 ? d.pos.concat(d.reasons) : d.reasons.concat(d.pos);
-  h+='<ul class="why">'+lines.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  h+='<ul class="why">'+lines.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+thermalLine(k,di);
   h+='<div class="hours">'+hrs.map(x=>'<div class="hr c'+x.c+' '+windClass(x.ws)+'"><div class="t">'+x.h+':00</div><div class="v">'+Math.round(x.ws)+'</div><div class="s">raff. '+Math.round(x.wg)+'</div><div>'+arrowTxt(x.wd)+' '+dirName(x.wd)+'</div><div class="s">'+(x.pr>0?x.pr.toFixed(1):'0')+' mm</div><div class="s">base '+(isNum(x.base)?Math.round(x.base/50)*50:'–')+'</div></div>').join('')+'</div>';
   h+='<div class="small">Colore in alto = consenso dei modelli; vento medio/raffica da '+(hrs[0]?MODELS.find(m=>m.id===hrs[0].prim).nome:'–')+'. Base = base nubi stimata (m s.l.m.). Ora svizzera.</div>';
   h+='<div class="stt scroll" style="margin-top:10px"><table class="mt"><thead><tr><th>Modello</th><th>Giudizio</th><th>Vento 10–17h</th><th>Raffica max</th><th>Pioggia</th></tr></thead><tbody>';
@@ -630,7 +928,7 @@ function renderHeader(){
   if(state.liveErr && state.liveAt) pu.className='pulse bad';
   $('#hdrFc').textContent=state.fcAt? '· modelli '+fmtT(state.fcAt) : '';
 }
-function renderAll(){ computeNow(); renderNow(); renderMatrix(); renderAllStations(); if(state.sel&&state.ev) renderDetail(state.sel.k,state.sel.di); renderHeader(); }
+function renderAll(){ computeNow(); renderNow(); renderMatrix(); renderThermalMatrix(); renderAllStations(); if(state.sel&&state.ev) renderDetail(state.sel.k,state.sel.di); renderThermalDetail(); renderHeader(); }
 
 async function loadHistories(){
   const ids=[...new Set(state.now.map(n=>n.best&&n.best.st._id).filter(Boolean))]; const now=Date.now();
@@ -653,6 +951,16 @@ async function loadForecast(force){
     if(!state.sel){ const k=SPOTS.findIndex(s=>s.id===QS.get('spot')); if(k>=0) state.sel={k, di:Math.min(+(QS.get('giorno')||0), FORECAST_DAYS-1)}; }
   }catch(e){ $('#matrix').innerHTML='<div class="small" style="padding:10px">Previsioni non disponibili: '+esc(e.message)+'</div>'; }
   renderAll(); renderFoehn();
+}
+async function loadThermals(force){
+  try{
+    let cached=null; try{ cached=JSON.parse(localStorage.getItem(CACHE_KEY_TH)||'null'); }catch(e){}
+    if(!force && cached && Date.now()-cached.t < FORECAST_REFRESH_MIN*60000){ state.thLocs=cached.d; }
+    else { state.thLocs=await fetchThermalData(); try{ localStorage.setItem(CACHE_KEY_TH, JSON.stringify({t:Date.now(), d:state.thLocs})); }catch(e){} }
+    state.thEv=evaluateThermals(state.thLocs,new Date()); state.thErr=null;
+    if(!state.sel){ const k=SPOTS.findIndex(s=>s.id===QS.get('spot')); if(k>=0) state.sel={k, di:Math.min(+(QS.get('giorno')||0), FORECAST_DAYS-1)}; }
+  }catch(e){ state.thErr=e.message; }
+  renderThermalMatrix(); renderThermalDetail(); if(state.sel&&state.ev) renderDetail(state.sel.k,state.sel.di);
 }
 async function loadSMN(){ try{ state.smn=await fetchSMN(); }catch(e){ state.smn=null; } renderFoehn(); }
 function renderFoehn(){
@@ -683,12 +991,28 @@ function renderStatic(){
 <li><b>Föhn da nord</b>: ΔP Zurigo-Kloten − Lugano ≥ ${T.foehnWarn} hPa <i>e</i> corrente da nord a 850/700 hPa ≥ ${T.northFlowWarn} km/h giallo; ≥ ${T.foehnMax} hPa e ≥ ${T.northFlowMax} km/h rosso; N a 700 hPa ≥ ${T.northUpperMax} km/h sempre rosso.</li>
 <li><b>Nubi</b>: base stimata = quota + 125 m × (T − Td); sotto decollo + ${T.baseMarginMax} m con nubi basse ≥ 50 % rosso; sotto + ${T.baseMarginWarn} m giallo; nubi basse ≥ ${T.lowCloudWarn} % giallo.</li>
 </ul>
-<p><b>Consenso orario</b>: mediana dei giudizi dei modelli (a parità il più prudente). <b>Giudizio del giorno</b> (${T.windowStart}–${T.windowEnd+1}h, ore di luce): verde con almeno ${T.minGoodHours} ore verdi, giallo con almeno ${T.minGoodHours} ore verdi o gialle, altrimenti rosso. <b>Fiducia</b>: accordo tra modelli (●●● richiede almeno 3 modelli concordi; dal 4° giorno al massimo media). La <b>termica</b> è solo informativa.</p>
+<p><b>Consenso orario</b>: mediana dei giudizi dei modelli (a parità il più prudente). <b>Giudizio del giorno</b> (${T.windowStart}–${T.windowEnd+1}h, ore di luce): verde con almeno ${T.minGoodHours} ore verdi, giallo con almeno ${T.minGoodHours} ore verdi o gialle, altrimenti rosso. <b>Fiducia</b>: accordo tra modelli (●●● richiede almeno 3 modelli concordi; dal 4° giorno al massimo media). La <b>qualità delle termiche</b> è un indicatore separato (sezione “Termiche”) e non cambia il colore di volo; il rischio di temporali è già coperto dalle regole CAPE/LI qui sopra.</p>
 <p><b>Limiti</b>: le stazioni misurano in un punto (a volte non è il decollo) e i dati possono essere in ritardo; i modelli non vedono brezze locali, rotori, inversioni e nebbie; il vento a 10 m è un'approssimazione. Controlla sempre le condizioni sul posto, webcam, bollettini e DABS.</p>`;
   $('#spotsInfo').innerHTML='<table class="stt"><thead><tr><th>Decollo</th><th>Quota</th><th>Orient.</th><th>Fonte</th></tr></thead><tbody>'+
     SPOTS.map(s=>'<tr><td>'+esc(s.nome)+'<br><span class="small">'+s.lat.toFixed(4)+', '+s.lon.toFixed(4)+'</span></td><td>'+s.alt+' m</td><td>'+s.orient+'</td><td style="text-align:left">'+esc(s.fonte)+' <span class="badge '+(s.ver?'ok':'old')+'">'+(s.ver?'verificato':'da verificare')+'</span>'+(s.note?'<br><span class="small">'+esc(s.note)+'</span>':'')+'</td></tr>').join('')+
     '</tbody></table><p>Non inclusi (fonti non verificabili): Gola di Lago, San Salvatore, Monte Brè, Predelp.</p>';
   $('#burnair').innerHTML='<p><b>burnair</b> (burnair Map, <a href="https://www.burnair.ch/portfolio-item/burnair-map/" target="_blank" rel="noopener">burnair.ch</a>) <b>non è integrata</b>: le sue condizioni d’uso (AGB, cifra 4.4) vietano il recupero automatico dei dati con software o script e la loro riproduzione in app di terzi senza autorizzazione scritta di burnair, e la mappa richiede un account (Free/Basic/Premium). Per questo qui compaiono solo fonti aperte. Molte stazioni della zona (MeteoSvizzera, Holfuy, Pioupiou…) sono comunque visibili sopra; la sovrapposizione esatta con burnair non è verificata. Apri burnair Map direttamente per confrontare.</p>';
+}
+function renderThermalMethod(){
+  $('#thmethod').innerHTML=`
+<p><b>Cosa è</b>: una stima della qualità delle termiche (assente / debole / moderata / forte / rischio sovrasviluppo), del <b>tetto</b> e della <b>base dei cumuli</b>, calcolata ora per ora da ICON-D2, ECMWF IFS e GFS (Open-Meteo). Le ICON-CH1/CH2 non forniscono le temperature ai livelli di pressione, quindi non entrano. ICON-D2 copre ~48 h: dal 3° giorno restano 2 modelli e la fiducia non supera “media”.</p>
+<ol>
+<li><b>Bolla termica (metodo della parcella a secco)</b>: parte dal decollo con T<sub>2 m</sub> + ΔT e sale raffreddandosi di ${TH.gamma} °C/km; l'ambiente è la spezzata T<sub>2 m</sub> al decollo → temperature a 925/900/850/800/700/600/500 hPa (alle quote geopotenziali del modello) sopra il terreno. <b>Tetto secco</b> = quota dove la bolla incontra l'ambiente (tratti lineari).</li>
+<li><b>Flusso di calore sensibile (proxy)</b>: H = f · radiazione globale, con f = ${TH.fH} (suolo libero) fino a ${TH.fHsnow} (neve ≥ ${TH.snowFull*100} cm nel modello). <b>ΔT della bolla</b> = ${TH.excBase} + ${TH.excGain}·H/${TH.excH} K, limitato a ${TH.excMin}–${TH.excMax} K.</li>
+<li><b>Velocità convettiva</b> w* = (g/θ · H/(ρ·c<sub>p</sub>) · z<sub>i</sub>)<sup>1/3</sup>, con ρ·c<sub>p</sub> = ${Math.round(TH.rhoCp)} J/(m³·K) e z<sub>i</sub> = altezza dello strato limite GFS (se disponibile) oppure spessore dello strato attraversato dalla bolla (tetto − decollo).</li>
+<li><b>Vento</b>: U = media del vento a 10 m e dei livelli 850/700 hPa compresi fra decollo e tetto + 500 m. Fattore = min(1 − (R − ${TH.windR0})/${TH.windR1-TH.windR0}, 1 − (U − ${TH.windAbs0})/${TH.windMax-TH.windAbs0}), con R = (U in m/s)/w*, limitato a 0–1; a ≥ ${TH.windMax} km/h le termiche sono assenti. Intensità efficace w*<sub>eff</sub> = w*·fattore.</li>
+<li><b>Classe</b> (soglie euristiche, non tarate su dati di volo): w*<sub>eff</sub> &lt; ${TH.wClass[0]} assente · ${TH.wClass[0]}–${TH.wClass[1]} debole · ${TH.wClass[1]}–${TH.wClass[2]} moderata · ≥ ${TH.wClass[2]} forte (m/s). Se lo spessore sopra il decollo è &lt; ${TH.depthNone} m: assente; &lt; ${TH.depthWeak} m: al più debole (<b>aria stabile / inversione</b>). <b>Sovrasviluppo</b>: CAPE ≥ ${TH.ovCape} J/kg, oppure CAPE ≥ ${TH.ovCapeLi} con LI ≤ ${TH.ovLi} (nel modello; il LI c'è solo in GFS), contato dalle ${TH.ovFrom}:00 (al mattino una CAPE alta non è ancora un pericolo).</li>
+<li><b>Base cumuli</b> = quota decollo + 125 m·(T − T<sub>d</sub>). Se il tetto secco la supera si formano cumuli e il <b>tetto utile</b> è la base; altrimenti sono termiche secche (“blu”) e il tetto utile è il tetto secco. L'<b>inversione</b> è rilevata quando la temperatura sale fra due livelli del profilo; lo <b>zero termico</b> è quello del modello.</li>
+<li><b>Aggregazione</b>: per ogni ora la mediana dei modelli (sovrasviluppo se almeno ${'2 su 3 (1 se ne restano 2)'}); <b>giorno</b> = media delle 3 ore migliori (${TH.winStart}–${TH.winEnd+1}h, con radiazione ≥ ${TH.swMin} W/m²) e sovrasviluppo se in ≥ ${TH.minHours} ore; <b>finestra migliore</b> = ore consecutive moderate/forti (esclude il sovrasviluppo), altrimenti deboli. <b>Fiducia</b> = accordo dei modelli come per il volo.</li>
+</ol>
+<p><b>Limiti</b>: i modelli hanno griglie di 2–28 km e solo 7 livelli di pressione: non vedono brezze di valle, inversioni sottili, nebbia/stratus, ombre dei versanti né la reale pendenza al sole (la radiazione è su superficie piana: in inverno i versanti sud ricevono di più e le termiche reali possono essere migliori). T a 2 m è riportata alla quota del decollo dal modello (grid ≠ decollo). I parametri f, ΔT e le soglie di w* sono ipotesi euristiche dichiarate, non calibrate su dati di volo. Gli strati sottili non risolti possono limitare il tetto più di quanto stimato. Con neve al suolo e sole basso (inverno) l'indicatore è prudente: spesso “assente” o “debole”. Lo scenario peggiore (sovrasviluppo) va comunque confrontato con bollettino, radar e osservazioni.</p>
+<p><b>Verifica offline</b> (non fa parte dell'app): su 8 giorni (giugno–dicembre 2026, 12 UTC) i profili dei modelli sono stati confrontati con il radiosondaggio di Payerne (archivio Univ. Wyoming, BUFR; 24 confronti modello/giorno). Differenza modello − sondaggio: T 850 hPa bias +0,1 °C (errore medio assoluto 0,8 °C), T 700 hPa −0,0 °C (0,6 °C), T 500 hPa −0,1 °C (0,2 °C), altezza dei livelli entro 4 m. Il tetto calcolato con i soli 7 livelli dei modelli, a parità di partenza, è in media 90 m più basso (errore medio assoluto ~210 m) di quello calcolato sul profilo fine del sondaggio: la risoluzione verticale limita la precisione, soprattutto in inverno. Questo verifica i profili, <b>non</b> la bolla né le soglie, che restano ipotesi.</p>
+<p><b>Radiosondaggi</b>: il sondaggio di Payerne (MeteoSvizzera, 00 e 12 UTC) sarebbe l'unico utile, ma i file open data non sono ancora esposti dall'API STAC (elemento “pay” senza asset) e Milano Linate non risulta disponibile; l'archivio dell'Università del Wyoming non permette l'accesso dal browser (niente CORS). Non sono quindi usati nell'app. Payerne dista circa 230 km: indicherebbe comunque solo la massa d'aria, non il Ticino.</p>`;
 }
 function tick(){ renderHeader(); }
 function setOfflineBar(){
@@ -699,17 +1023,18 @@ function setOfflineBar(){
   el.classList.toggle('show', off);
 }
 function init(){
-  renderStatic(); renderScale(); setOfflineBar();
+  renderStatic(); renderThermalMethod(); renderScale(); renderThermalLegend(); setOfflineBar();
   if(FORCE_DAY) $('#testbanner').innerHTML='<div class="test">🧪 Modalità test <code>forza_giorno=1</code>: lo stato “adesso” è calcolato come se fosse giorno, con le misure reali. Non usare per decidere.</div>';
-  $('#btnRefresh').onclick=()=>{ loadLive(); loadForecast(true); };
+  $('#btnRefresh').onclick=()=>{ loadLive(); loadForecast(true); loadThermals(true); };
   $('#profile').onchange=()=>{ if(state.locs) state.ev=evaluateAll(state.locs,$('#profile').value,new Date()); renderAll(); };
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden && state.liveAt && Date.now()-state.liveAt>LIVE_REFRESH_MIN*60000) loadLive(); });
-  window.addEventListener('online',()=>{ setOfflineBar(); loadLive(); loadForecast(true); });
+  window.addEventListener('online',()=>{ setOfflineBar(); loadLive(); loadForecast(true); loadThermals(true); });
   window.addEventListener('offline', setOfflineBar);
   setInterval(loadLive, LIVE_REFRESH_MIN*60000);
   setInterval(()=>loadForecast(false), FORECAST_REFRESH_MIN*60000);
+  setInterval(()=>loadThermals(false), FORECAST_REFRESH_MIN*60000);
   setInterval(tick, 30000);
-  loadLive(); loadForecast(false);
+  loadLive(); loadForecast(false); loadThermals(false);
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{ document.documentElement.dataset.sw='ready'; }).catch(()=>{ document.documentElement.dataset.sw='error'; });
   } else document.documentElement.dataset.sw='unsupported';
