@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Volo Libero Ticino – vento live e previsioni parapendio</title>
+<meta name="description" content="Vento misurato e previsioni per il volo libero in Ticino.">
+<meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Volo Libero Ticino">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<style>
+:root{
+  --bg:#f3f5f9;--card:#fff;--ink:#0f172a;--mut:#5b6b82;--line:#e3e8f0;--soft:#f1f5f9;--acc:#2563eb;
+  --g:#16a34a;--y:#ca8a04;--r:#dc2626;--n:#94a3b8;
+  --gb:#dcfce7;--yb:#fef9c3;--rb:#fee2e2;--nb:#e2e8f0;
+  --w0:#94a3b8;--w1:#16a34a;--w2:#65a30d;--w3:#ca8a04;--w4:#ea580c;--w5:#dc2626;--wn:#cbd5e1;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1220;--card:#121a2b;--ink:#e6ebf4;--mut:#93a3bb;--line:#1f2a40;--soft:#18223a;--acc:#6ea0ff;
+  --g:#34d399;--y:#facc15;--r:#f87171;--n:#64748b;
+  --gb:#06301f;--yb:#3a3208;--rb:#3d1414;--nb:#1e293b;
+  --w0:#64748b;--w1:#34d399;--w2:#a3e635;--w3:#facc15;--w4:#fb923c;--w5:#f87171;--wn:#334155;
+  --shadow:none;}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{font-size:20px}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 var(--g);animation:p 2s infinite}
+.pulse.off{background:var(--n);animation:none}.pulse.bad{background:var(--r);animation:none}
+@keyframes p{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--g) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+button.ic{width:38px;height:38px;padding:0;font-size:18px;border-radius:12px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:active{transform:scale(.97)}
+main{max-width:1100px;margin:0 auto;padding:10px 12px 48px}
+h2{font-size:17px;margin:22px 4px 8px;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:400;color:var(--mut);font-size:12px}
+.lead{font-size:12.5px;color:var(--mut);margin:0 4px 10px}
+.warn{background:var(--yb);color:var(--ink);border:1px solid color-mix(in srgb,var(--y) 40%,transparent);border-radius:12px;padding:8px 12px;font-size:12.5px}
+.test{background:var(--rb);border:1px dashed var(--r);border-radius:12px;padding:6px 12px;font-size:12.5px;margin-top:8px}
+.offline{display:none;background:var(--nb);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;margin-top:8px}
+.offline.show{display:block}
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.cards{grid-template-columns:1fr 1fr}}
+@media(min-width:1050px){.cards{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.now{border-left:5px solid var(--n)}
+.now.c0{border-left-color:var(--g)}.now.c1{border-left-color:var(--y)}.now.c2{border-left-color:var(--r)}
+.hd{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.sn{font-weight:700;font-size:15.5px}
+.sm{font-size:12px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.c0{background:var(--gb);color:var(--g)}.pill.c1{background:var(--yb);color:var(--y)}.pill.c2{background:var(--rb);color:var(--r)}.pill.cn{background:var(--nb);color:var(--mut)}
+.body{display:flex;gap:12px;align-items:center;margin:10px 0 4px}
+.compass{flex:none}
+.big{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.big small{font-size:13px;font-weight:600;color:var(--mut);margin-left:3px}
+.kv{font-size:13px;color:var(--mut);margin-top:3px}
+.kv b{color:var(--ink)}
+.spark{width:100%;height:46px;display:block;margin-top:4px}
+.trend{font-size:12px;color:var(--mut)}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.badge.ok{color:var(--g);border-color:color-mix(in srgb,var(--g) 50%,transparent)}
+.badge.old{color:var(--y);border-color:color-mix(in srgb,var(--y) 60%,transparent)}
+.badge.stale{color:var(--r);border-color:color-mix(in srgb,var(--r) 60%,transparent)}
+.w0{--wc:var(--w0)}.w1{--wc:var(--w1)}.w2{--wc:var(--w2)}.w3{--wc:var(--w3)}.w4{--wc:var(--w4)}.w5{--wc:var(--w5)}.wn{--wc:var(--wn)}
+.wv{color:var(--wc)}
+.chip{display:inline-flex;align-items:baseline;gap:3px;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--wc) 16%,transparent);color:var(--ink);font-weight:700;font-size:13px;border:1px solid color-mix(in srgb,var(--wc) 45%,transparent)}
+ul.why{margin:6px 0 0;padding-left:18px;font-size:13px}
+ul.why li{margin:1px 0}
+.sts{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.st{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:4px 0;font-size:12.5px}
+.st .nm{min-width:0}.st .nm div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .r{text-align:right}
+.cmp{font-size:12px;color:var(--mut);margin-top:6px}
+.cmp.bad{color:var(--r)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+.mx th,.mx td{padding:7px 3px;text-align:center;border-bottom:1px solid var(--line)}
+.mx th{font-size:11.5px;color:var(--mut);font-weight:600;position:sticky;top:0}
+.mx th:first-child,.mx td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;min-width:128px;padding-left:10px}
+.spn{font-weight:650;font-size:13.5px}
+.spm{font-size:11px;color:var(--mut)}
+.cell{display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:2px;border-radius:10px}
+.dot{width:30px;height:30px;border-radius:50%;display:block;border:3px solid transparent}
+.dot.c0{background:var(--g)}.dot.c1{background:var(--y)}.dot.c2{background:var(--r)}.dot.cn{background:var(--nb)}
+.dot.live{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 55%,transparent)}
+.sel .dot{border-color:var(--ink)}
+.conf{font-size:9px;letter-spacing:1px;color:var(--mut);height:11px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:8px 4px 0}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.hours{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}
+.hr{flex:none;width:62px;border-radius:12px;padding:6px 3px 5px;text-align:center;font-size:12px;background:var(--soft);border-top:4px solid var(--n)}
+.hr.c0{border-top-color:var(--g)}.hr.c1{border-top-color:var(--y)}.hr.c2{border-top-color:var(--r)}
+.hr .t{font-weight:700}
+.hr .v{font-weight:800;font-size:15px;color:var(--wc)}
+.hr .s{color:var(--mut);font-size:11px}
+.mt th,.mt td,.stt th,.stt td{font-size:12.5px;padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+.mt td:first-child,.mt th:first-child,.stt td:first-child,.stt th:first-child{text-align:left}
+.stt td{text-align:right}.stt th{text-align:right;color:var(--mut)}.stt td:first-child,.stt th:first-child{text-align:left}
+.pl{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle}
+.pl.c0{background:var(--g)}.pl.c1{background:var(--y)}.pl.c2{background:var(--r)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}
+details summary{cursor:pointer;font-weight:650}
+.small{font-size:12px;color:var(--mut)}
+a{color:var(--acc)}
+.sc{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mut);margin:6px 4px}
+.sc i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px;background:var(--wc)}
+.skel{height:120px;border-radius:18px;background:linear-gradient(90deg,var(--soft),var(--card),var(--soft));background-size:200% 100%;animation:sk 1.4s infinite}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+.fine{font-size:12px;color:var(--mut);text-align:center;margin:22px 8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="logo">🪂</div>
+  <div class="ttl"><b>Volo Libero Ticino</b>
+    <span><i class="pulse off" id="pulse"></i><span id="hdrLive">Misure: caricamento…</span><span id="hdrFc"></span></span></div>
+  <select id="profile" aria-label="Profilo pilota"><option value="standard">Standard</option><option value="prudente">Prudente</option></select>
+  <button class="ic pri" id="btnRefresh" aria-label="Aggiorna ora" title="Aggiorna ora">↻</button>
+</div></div>
+<main>
+  <div class="warn">⚠️ Strumento di supporto, non sostituisce il giudizio del pilota, il bollettino ufficiale, le stazioni al decollo, il DABS e le regole locali. Le soglie sono indicative.</div>
+  <div id="testbanner"></div>
+  <div class="offline" id="offlineBar" hidden>Sei offline. L’app resta disponibile se è già stata aperta, ma le misure e le previsioni non si aggiornano: richiedono una connessione.</div>
+
+  <h2>Adesso · vento misurato <small id="nowSub"></small></h2>
+  <p class="lead">Misure reali delle stazioni più vicine a ogni decollo (MeteoSvizzera, Holfuy, Pioupiou, SLF, METAR via winds.mobi). Per il vento di oggi contano più dei modelli; i modelli restano per pioggia, temporali, Föhn e per i giorni successivi. Aggiornamento automatico ogni 3 minuti.</p>
+  <div id="now" class="cards"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <div class="sc" id="scale"></div>
+
+  <h2>Prossimi giorni · previsioni <small>incrocio di 5 modelli</small></h2>
+  <div class="card" style="padding:6px 4px">
+    <div class="scroll" id="matrix"><div class="skel" style="margin:8px"></div></div>
+  </div>
+  <div class="leg">
+    <span><i style="background:var(--g)"></i>Volabile</span><span><i style="background:var(--y)"></i>Con riserva</span><span><i style="background:var(--r)"></i>Sconsigliato</span>
+    <span>●●● fiducia (accordo tra modelli)</span><span><i style="background:transparent;box-shadow:0 0 0 2px var(--acc)"></i>oggi = misura live</span><span>⚑ dati decollo da verificare</span>
+  </div>
+  <div class="card" id="detail" hidden style="margin-top:12px"></div>
+
+  <h2>Föhn · pressione nord-sud</h2>
+  <div class="card" id="foehn"><span class="small">Caricamento…</span></div>
+
+  <details><summary>Tutte le stazioni nella zona (misure ora)</summary><div id="allst" class="scroll small" style="margin-top:8px">Caricamento…</div></details>
+  <details><summary>Come funziona la valutazione</summary><div id="method" class="small" style="margin-top:8px"></div></details>
+  <details><summary>Decolli e fonti dei dati</summary><div id="spotsInfo" class="small scroll" style="margin-top:8px"></div></details>
+  <details><summary>Nota su burnair</summary><div id="burnair" class="small" style="margin-top:8px"></div></details>
+  <div class="fine">Dati: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0; ICON-CH1/CH2 MeteoSvizzera, ICON-D2 DWD, ECMWF IFS, NOAA GFS) · <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (misure MeteoSvizzera, Holfuy, Pioupiou, SLF, METAR) · <a href="https://www.meteosvizzera.admin.ch/" target="_blank" rel="noopener">MeteoSvizzera</a> open data · Decolli: SHV/FSVL Infotafeln, DHV.</div>
+</main>
+
+<script id="core">
+// @@CORE-START  (logica pura: usata dal browser e dai test in Node)
+const SPOTS = [
+  {id:'tamaro', nome:'Monte Tamaro – Alpe Foppa', zona:'Luganese / Ceneri', lat:46.11672, lon:8.89419, alt:1500, orient:'S–SE', dir:[135,180],
+   fonte:'SHV/FSVL Infotafel Monte Tamaro (CVLT)', ver:true, note:'Turbolento il pomeriggio (SHV). Atterraggio Bironico 445 m.', smn:['LUG','MAG']},
+  {id:'cimetta', nome:'Cimetta (Cardada)', zona:'Locarnese', lat:46.2, lon:8.78783, alt:1620, orient:'S–SSE', dir:[157,180],
+   fonte:'SHV/FSVL Infotafel Cimetta (CVLT)', ver:true, note:'Decollo Cimino (1660 m) per vento SW–SSW. Atterraggi Ascona / Locarno.', smn:['CIM','OTL']},
+  {id:'lema', nome:'Monte Lema', zona:'Malcantone', lat:46.04011, lon:8.83297, alt:1615, orient:'S–SE', dir:[135,180],
+   fonte:'SHV/FSVL Infotafel Monte Lema (CVLT)', ver:true, note:'DHV indica invece O–SW: orientamento da confermare sul posto. CTR Lugano-Agno vicina.', smn:['LUG']},
+  {id:'generoso', nome:'Monte Generoso', zona:'Mendrisiotto', lat:45.92902, lon:9.02170, alt:1640, orient:'S', dir:[158,202],
+   fonte:'DHV Geländedatenbank (Startplatz 1); Ferrovia Monte Generoso conferma decolli verso SW', ver:false, note:'Startplatz 2 (1530 m) S–SW. Atterraggi Riva San Vitale / Mendrisio.', smn:['GEN','SBO']},
+  {id:'mornera', nome:'Mornera (Monte Carasso)', zona:'Bellinzonese', lat:46.20581, lon:8.98583, alt:1382, orient:'S', dir:[158,202],
+   fonte:'DHV Geländedatenbank', ver:false, note:'', smn:['MAG']},
+  {id:'medeglia', nome:'Cima di Medeglia', zona:'Ceneri', lat:46.12989, lon:8.94592, alt:1250, orient:'S–SW', dir:[180,225],
+   fonte:'SHV/FSVL Infotafel Monte Tamaro (decollo 3)', ver:true, note:'Top landing possibile. Tutto l’anno tranne durante la caccia.', smn:['MAG','LUG']},
+  {id:'gana', nome:'Monti di Gana', zona:'Bellinzonese / Ceneri', lat:46.19702, lon:8.90795, alt:1272, orient:'S', dir:[158,202],
+   fonte:'DHV Geländedatenbank', ver:false, note:'Dislivello non indicato in DHV.', smn:['MAG']},
+  {id:'caviano', nome:'Alpe del Caviano', zona:'Mendrisiotto', lat:45.87780, lon:9.00794, alt:972, orient:'SW', dir:[202,248],
+   fonte:'DHV Geländedatenbank', ver:false, note:'', smn:['SBO','GEN']},
+  {id:'cari', nome:'Cari (decollo 2)', zona:'Leventina', lat:46.50596, lon:8.81839, alt:2052, orient:'S', dir:[158,202],
+   fonte:'DHV Geländedatenbank', ver:false, note:'Altri decolli a 1649 m e 2145 m.', smn:['PIO','MTR']},
+  {id:'nara', nome:'Bassa di Nara', zona:'Valle di Blenio', lat:46.47508, lon:8.86891, alt:2107, orient:'E–SE', dir:[90,135],
+   fonte:'DHV Geländedatenbank', ver:false, note:'', smn:['COM','MTR']},
+  {id:'malvaglia', nome:'Malvaglia', zona:'Valle di Blenio', lat:46.42582, lon:8.99694, alt:1519, orient:'SW', dir:[202,248],
+   fonte:'DHV Geländedatenbank', ver:false, note:'', smn:['BIA','COM']},
+];
+const REF_POINTS = {nord:{nome:'Zurigo-Kloten', lat:47.4778, lon:8.5361}, sud:{nome:'Lugano', lat:45.995, lon:8.96}};
+const MODELS = [
+  {id:'meteoswiss_icon_ch1', nome:'ICON-CH1', desc:'MeteoSvizzera 1 km, ~33 h'},
+  {id:'meteoswiss_icon_ch2', nome:'ICON-CH2', desc:'MeteoSvizzera 2 km, ~5 giorni'},
+  {id:'icon_d2',            nome:'ICON-D2',  desc:'DWD 2 km, ~48 h'},
+  {id:'ecmwf_ifs025',       nome:'ECMWF',    desc:'ECMWF IFS 0.25°, 15 giorni'},
+  {id:'gfs_seamless',       nome:'GFS',      desc:'NOAA GFS, 16 giorni'},
+];
+const VARS = ['temperature_2m','dew_point_2m','precipitation','wind_speed_10m','wind_direction_10m','wind_gusts_10m','cape','lifted_index',
+  'cloud_cover','cloud_cover_low','is_day','shortwave_radiation','wind_speed_850hPa','wind_direction_850hPa','wind_speed_700hPa',
+  'wind_direction_700hPa','temperature_850hPa','temperature_700hPa','freezing_level_height','pressure_msl'];
+const PROFILES = {
+  standard:{nome:'Standard', windOk:20, windMax:28, gustWarn:30, gustMax:40, w850Warn:25, w850Max:35, w700Warn:35, w700Max:50},
+  prudente:{nome:'Prudente', windOk:15, windMax:22, gustWarn:22, gustMax:32, w850Warn:20, w850Max:30, w700Warn:30, w700Max:40},
+};
+const T = { // soglie fisse (non dipendono dal profilo)
+  rainWarn:0.1, rainMax:0.5, capeWarn:300, capeMax:800, liMax:-3,
+  dirMinSpeed:8, crossTol:25, rearDeg:90,
+  baseMarginWarn:400, baseMarginMax:100, lowCloudWarn:80,
+  foehnWarn:4, foehnMax:6, northFlowWarn:20, northFlowMax:30, northUpperMax:40,
+  windowStart:10, windowEnd:17, minGoodHours:3,
+};
+const FORECAST_DAYS = 6;
+const GIORNI = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+
+function buildForecastUrl(){
+  const pts = SPOTS.map(s=>[s.lat,s.lon]).concat([[REF_POINTS.nord.lat,REF_POINTS.nord.lon],[REF_POINTS.sud.lat,REF_POINTS.sud.lon]]);
+  return 'https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0]).join(',')+'&longitude='+pts.map(p=>p[1]).join(',')+
+    '&hourly='+VARS.join(',')+'&models='+MODELS.map(m=>m.id).join(',')+'&forecast_days='+FORECAST_DAYS+'&timezone=Europe%2FZurich';
+}
+async function fetchForecast(){
+  const r = await fetch(buildForecastUrl());
+  if(!r.ok) throw new Error('Open-Meteo HTTP '+r.status+' '+(await r.text()).slice(0,200));
+  const j = await r.json();
+  return Array.isArray(j)? j : [j];
+}
+function isNum(v){return typeof v==='number' && isFinite(v);}
+function median(a){a=a.filter(isNum).sort((x,y)=>x-y); if(!a.length) return null; const m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+function angDiff(a,b){let d=Math.abs(a-b)%360; return d>180?360-d:d;}
+// distanza angolare (gradi) della direzione del vento dal settore ideale [min,max] (orario)
+function offSector(dir,[mn,mx]){
+  const inside = mn<=mx ? (dir>=mn && dir<=mx) : (dir>=mn || dir<=mx);
+  return inside?0:Math.min(angDiff(dir,mn),angDiff(dir,mx));
+}
+function dirName(d){if(!isNum(d))return '–'; return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'][Math.round(d/22.5)%16];}
+// Estrae per ogni modello le serie orarie (null se il modello non copre quell'ora)
+function seriesFor(loc){
+  const out={time:loc.hourly.time, elev:loc.elevation, m:{}};
+  for(const m of MODELS){
+    const o={}; let any=false;
+    for(const v of VARS){ const a=loc.hourly[v+'_'+m.id]; o[v]=a||[]; if(v==='wind_speed_10m'&&a&&a.some(isNum)) any=true; }
+    if(any) out.m[m.id]=o;
+  }
+  return out;
+}
+// Indicatori "globali" per ora (mediana tra modelli): vento in quota e gradiente di pressione nord-sud (Föhn)
+function globalIndicators(spotSer, nordSer, sudSer){
+  const n=spotSer.time.length, g=[];
+  for(let i=0;i<n;i++){
+    const w850=[],d850=[],w700=[],d700=[],dp=[],lapse=[];
+    for(const id in spotSer.m){
+      const s=spotSer.m[id];
+      if(isNum(s.wind_speed_850hPa[i])){w850.push(s.wind_speed_850hPa[i]); d850.push(s.wind_direction_850hPa[i]);}
+      if(isNum(s.wind_speed_700hPa[i])){w700.push(s.wind_speed_700hPa[i]); d700.push(s.wind_direction_700hPa[i]);}
+      if(isNum(s.temperature_850hPa[i])&&isNum(s.temperature_700hPa[i])) lapse.push((s.temperature_850hPa[i]-s.temperature_700hPa[i])/1.55);
+      const pn=nordSer.m[id]&&nordSer.m[id].pressure_msl[i], ps=sudSer.m[id]&&sudSer.m[id].pressure_msl[i];
+      if(isNum(pn)&&isNum(ps)) dp.push(pn-ps);
+    }
+    g.push({w850:median(w850), d850:median(d850), w700:median(w700), d700:median(d700), dp:median(dp), dpN:dp.length, lapse:median(lapse), nUpper:w700.length});
+  }
+  return g;
+}
+// Valuta una singola ora per un modello. Ritorna {c:0|1|2, why:[{k,sev,v,txt}]}
+function evalHour(spot, s, i, elev, gi, P){
+  const why=[]; const add=(k,sev,v,txt)=>why.push({k,sev,v,txt});
+  const ws=s.wind_speed_10m[i], wd=s.wind_direction_10m[i], wg=s.wind_gusts_10m[i];
+  const pr=s.precipitation[i], cape=s.cape[i], li=s.lifted_index[i];
+  const t=s.temperature_2m[i], td=s.dew_point_2m[i], ccl=s.cloud_cover_low[i];
+  if(isNum(pr)){ if(pr>=T.rainMax) add('pioggia',2,pr,'pioggia'); else if(pr>=T.rainWarn) add('pioggia',1,pr,'pioviggine'); }
+  if(isNum(cape)){ if(cape>=T.capeMax || (isNum(li)&&li<=T.liMax&&cape>=T.capeWarn)) add('temporali',2,cape,'rischio temporali'); else if(cape>=T.capeWarn) add('temporali',1,cape,'instabilità'); }
+  if(isNum(ws)){ if(ws>P.windMax) add('vento',2,ws,'vento forte al decollo'); else if(ws>P.windOk) add('vento',1,ws,'vento sostenuto al decollo'); }
+  if(isNum(wg)){ if(wg>P.gustMax) add('raffiche',2,wg,'raffiche forti'); else if(wg>P.gustWarn || (isNum(ws)&&wg-ws>15&&wg>20)) add('raffiche',1,wg,'raffiche'); }
+  if(isNum(ws)&&isNum(wd)&&ws>=T.dirMinSpeed){
+    const off=offSector(wd,spot.dir);
+    if(off>T.rearDeg) add('direzione',ws>=12?2:1,wd,'vento alle spalle (sottovento)');
+    else if(off>T.crossTol) add('direzione',1,wd,'vento traverso al decollo');
+  }
+  if(isNum(t)&&isNum(td)){
+    const base = elev + 125*(t-td);
+    if(base < spot.alt+T.baseMarginMax && isNum(ccl) && ccl>=50) add('nubi',2,base,'decollo probabilmente nelle nubi');
+    else if(base < spot.alt+T.baseMarginWarn && isNum(ccl) && ccl>=30) add('nubi',1,base,'base nubi bassa');
+  }
+  if(isNum(ccl) && ccl>=T.lowCloudWarn && !why.some(w=>w.k==='nubi')) add('nubi',1,ccl,'molte nubi basse (verifica nebbia/stratus)');
+  if(gi){
+    if(isNum(gi.w850) && spot.alt<2000){ if(gi.w850>P.w850Max) add('quota',2,gi.w850,'vento forte a 1500 m'); else if(gi.w850>P.w850Warn) add('quota',1,gi.w850,'vento sostenuto a 1500 m'); }
+    if(isNum(gi.w700)){ if(gi.w700>P.w700Max) add('quota',2,gi.w700,'vento forte a 3000 m'); else if(gi.w700>P.w700Warn) add('quota',1,gi.w700,'vento sostenuto a 3000 m'); }
+    // Föhn da nord: gradiente di pressione nord-sud + corrente da nord in quota (il solo ΔP dà falsi allarmi con anticiclone e aria fredda a nord)
+    const isN=d=>isNum(d)&&(d>=290||d<=70);
+    const nUp=Math.max(isN(gi.d700)&&isNum(gi.w700)?gi.w700:0, isN(gi.d850)&&isNum(gi.w850)?gi.w850:0);
+    if(isNum(gi.dp)){ if(gi.dp>=T.foehnMax && nUp>=T.northFlowMax) add('foehn',2,gi.dp,'Föhn da nord probabile'); else if(gi.dp>=T.foehnWarn && nUp>=T.northFlowWarn) add('foehn',1,gi.dp,'possibile Föhn da nord'); }
+    if(isNum(gi.w700)&&isNum(gi.d700)&&gi.w700>=T.northUpperMax&&(gi.d700>=300||gi.d700<=60)) add('foehn',2,gi.w700,'forte corrente da nord in quota');
+  }
+  const c = why.reduce((m,w)=>Math.max(m,w.sev),0);
+  return {c, why};
+}
+function localKey(d){ // 'YYYY-MM-DDTHH' in Europe/Zurich
+  const p=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).format(d);
+  return p.replace(' ','T').slice(0,13);
+}
+const SEV_ORDER=['temporali','pioggia','foehn','vento','raffiche','direzione','quota','nubi'];
+function fmtRange(a){const v=a.filter(isNum); if(!v.length) return ''; const mn=Math.round(Math.min(...v)), mx=Math.round(Math.max(...v)); return mn===mx? String(mx) : mn+'–'+mx;}
+function hoursRange(hs){ if(!hs.length) return ''; return hs[0]+'–'+(hs[hs.length-1]+1)+'h'; }
+function reasonText(k, items, spot){
+  const hs=[...new Set(items.map(x=>x.h))].sort((a,b)=>a-b), vals=items.map(x=>x.v), hr=hoursRange(hs);
+  switch(k){
+    case 'pioggia': return 'Pioggia prevista ('+hr+', fino a '+Math.max(...vals).toFixed(1)+' mm/h)';
+    case 'temporali': return 'Instabilità/temporali: CAPE fino a '+Math.round(Math.max(...vals))+' J/kg ('+hr+')';
+    case 'vento': return 'Vento al decollo '+fmtRange(vals)+' km/h ('+hr+')';
+    case 'raffiche': return 'Raffiche fino a '+Math.round(Math.max(...vals))+' km/h ('+hr+')';
+    case 'direzione': return 'Vento da '+dirName(median(vals))+' non adatto al decollo '+spot.orient+' ('+hr+')';
+    case 'quota': return 'Vento in quota sostenuto, fino a '+Math.round(Math.max(...vals))+' km/h ('+hr+')';
+    case 'foehn': return 'Rischio Föhn da nord: gradiente Zurigo–Lugano fino a +'+Math.max(...vals).toFixed(1)+' hPa con corrente da nord in quota';
+    case 'nubi': { const b=vals.filter(v=>v>200); return b.length? 'Base nubi stimata '+Math.round(median(b)/50)*50+' m (decollo '+spot.alt+' m) o nubi basse estese' : 'Nubi basse estese: verifica nebbia/stratus'; }
+  }
+  return k;
+}
+// Valutazione completa di uno spot
+function evaluateSpot(spot, loc, gInd, P, nowKey){
+  const S=seriesFor(loc), times=S.time, models=Object.keys(S.m);
+  const prim = MODELS.map(m=>m.id).filter(id=>S.m[id]);
+  const hours=[];
+  for(let i=0;i<times.length;i++){
+    const per={}; const cls=[];
+    for(const id of models){ const s=S.m[id]; if(!isNum(s.wind_speed_10m[i])) continue; const e=evalHour(spot,s,i,S.elev,gInd[i],P); per[id]=e; cls.push(e.c); }
+    if(!cls.length){ hours.push(null); continue; }
+    const sorted=[...cls].sort((a,b)=>a-b); const med=sorted[Math.floor((sorted.length-1)/2)+ (sorted.length%2?0:1)]; // in caso di parità prende il più prudente
+    const agree=cls.filter(c=>c===med).length/cls.length;
+    const pid=prim.find(id=>per[id]); const ps=S.m[pid];
+    const allW=Object.keys(per).map(id=>S.m[id].wind_speed_10m[i]);
+    hours.push({i, time:times[i], date:times[i].slice(0,10), h:+times[i].slice(11,13), c:med, agree, n:cls.length, per,
+      prim:pid, ws:ps.wind_speed_10m[i], wd:ps.wind_direction_10m[i], wg:ps.wind_gusts_10m[i], pr:ps.precipitation[i], cc:ps.cloud_cover[i],
+      base: (isNum(ps.temperature_2m[i])&&isNum(ps.dew_point_2m[i]))? S.elev+125*(ps.temperature_2m[i]-ps.dew_point_2m[i]) : null,
+      isDay: ps.is_day[i], sw: ps.shortwave_radiation[i], wsMin:Math.min(...allW), wsMax:Math.max(...allW), g:gInd[i]});
+  }
+  const dates=[...new Set(times.map(t=>t.slice(0,10)))];
+  const days=dates.map((d,di)=>{
+    const win=hours.filter(h=>h&&h.date===d&&h.h>=T.windowStart&&h.h<=T.windowEnd&&h.isDay!==0);
+    const past = nowKey && (d+'T'+String(T.windowEnd).padStart(2,'0')) < nowKey;
+    if(!win.length) return {date:d, di, c:null};
+    const greens=win.filter(h=>h.c===0), yell=win.filter(h=>h.c===1);
+    let c = greens.length>=T.minGoodHours?0 : (greens.length+yell.length>=T.minGoodHours?1:2);
+    // modelli: classe giornaliera per modello
+    const perModel={};
+    for(const id of models){ const hs=win.filter(h=>h.per[id]); if(hs.length<4) continue; const g=hs.filter(h=>h.per[id].c===0).length, y=hs.filter(h=>h.per[id].c===1).length;
+      perModel[id]= g>=T.minGoodHours?0:(g+y>=T.minGoodHours?1:2); }
+    const pm=Object.values(perModel); const agreeDay = pm.length? pm.filter(x=>x===c).length/pm.length : 0;
+    const avgAgree = win.reduce((a,h)=>a+h.agree,0)/win.length;
+    let score = 0.5*agreeDay+0.5*avgAgree; let conf = score>=0.75&&pm.length>=3?3:(score>=0.5?2:1);
+    if(di>=3) conf=Math.min(conf,2); if(pm.length<2) conf=1;
+    // motivi
+    const coll={};
+    for(const h of win){ for(const id in h.per){ if(h.per[id].c<Math.max(1,h.c)) continue; for(const w of h.per[id].why){ if(w.sev<1) continue; (coll[w.k]=coll[w.k]||[]).push({h:h.h,v:w.v,sev:w.sev,id}); } } }
+    const keys=Object.keys(coll).sort((a,b)=>{ const sa=Math.max(...coll[a].map(x=>x.sev)), sb=Math.max(...coll[b].map(x=>x.sev)); if(sa!==sb) return sb-sa; return coll[b].length-coll[a].length || SEV_ORDER.indexOf(a)-SEV_ORDER.indexOf(b); });
+    const reasons=keys.slice(0, c===0?1:2).map(k=>(c===0?'Attenzione: ':'')+reasonText(k,coll[k],spot));
+    const ws=win.map(h=>h.ws), gs=win.map(h=>h.wg);
+    const best=greens.map(h=>h.h);
+    const lapse=median(win.map(h=>h.g&&h.g.lapse)), swMax=Math.max(0,...win.map(h=>isNum(h.sw)?h.sw:0));
+    let term='debole'; if(isNum(lapse)){ if(lapse>=7&&swMax>=500) term='buona'; else if(lapse>=5.5&&swMax>=350) term='moderata'; }
+    const pos=[];
+    if(c===0){ pos.unshift('Vento al decollo '+fmtRange(ws)+' km/h, raffiche max '+Math.round(Math.max(...gs.filter(isNum),...ws.filter(isNum)))+' km/h; ore migliori '+hoursRange(best)); }
+    pos.push('Termica stimata: '+term+(isNum(lapse)?' (gradiente 850–700 hPa '+lapse.toFixed(1)+' °C/km, radiazione max '+Math.round(swMax)+' W/m²)':''));
+    return {date:d, di, c, conf, perModel, reasons, pos, past, greens:greens.length, nWin:win.length};
+  });
+  return {spot, hours, days, models, elev:S.elev};
+}
+function evaluateAll(locs, profileKey, now){
+  const P=PROFILES[profileKey]||PROFILES.standard;
+  const nord=seriesFor(locs[SPOTS.length]), sud=seriesFor(locs[SPOTS.length+1]);
+  const nowKey = localKey(now||new Date());
+  const res = SPOTS.map((sp,k)=>{ const S=seriesFor(locs[k]); const g=globalIndicators(S,nord,sud); return evaluateSpot(sp,locs[k],g,P,nowKey); });
+  return {res, nowKey, dates: res[0].days.map(d=>d.date), nord, sud};
+}
+// Stazioni MeteoSvizzera (valori 10 min): CSV VQHA80
+async function fetchSMN(){
+  const r=await fetch('https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv'); if(!r.ok) throw new Error('SMN HTTP '+r.status);
+  const lines=(await r.text()).trim().split(/\r?\n/); const head=lines[0].split(';'); const out={};
+  for(const l of lines.slice(1)){ const c=l.split(';'); const o={}; head.forEach((h,i)=>o[h]=c[i]); out[c[0]]=o; }
+  return out;
+}
+async function fetchWindsMobi(lat,lon,dist){
+  const r=await fetch('https://winds.mobi/api/2.3/stations/?near-lat='+lat+'&near-lon='+lon+'&near-distance='+(dist||6000)+'&limit=4');
+  if(!r.ok) throw new Error('winds.mobi HTTP '+r.status); return r.json();
+}
+const SMN_NAMES={LUG:'Lugano 273 m',OTL:'Locarno-Monti 367 m',MAG:'Magadino-Cadenazzo 203 m',CIM:'Cimetta 1661 m',GEN:'Monte Generoso 1600 m',SBO:'Stabio 353 m',PIO:'Piotta 990 m',COM:'Acquarossa-Comprovasco 575 m',BIA:'Biasca 278 m',MTR:'Matro 2171 m',CEV:'Cevio 417 m',KLO:'Zurigo-Kloten 426 m'};
+
+// ================= MISURE REALI (live) =================
+const LIVE_URL='https://winds.mobi/api/2.3/stations/?near-lat=46.2&near-lon=8.95&near-distance=60000&limit=150';
+const LIVE_REFRESH_MIN=3, FORECAST_REFRESH_MIN=20, HIST_SECS=10800;
+// minuti entro cui un dato è considerato "fresco", per tipo di fornitore (cadenza di misura diversa)
+const FRESH_MIN={meteoswiss:25, holfuy:20, pioupiou:20, slf:40, metar:70};
+const DROP_MIN=90; // oltre: dato scartato dalla valutazione
+const PROV_NAME={meteoswiss:'MeteoSvizzera', holfuy:'Holfuy', pioupiou:'Pioupiou', slf:'SLF', metar:'METAR'};
+const REP_DIST_KM=5, REP_DALT_M=500, LIST_DIST_KM=15, OLD_PENALTY=4; // OLD_PENALTY: un dato vecchio vale come una stazione 4 km più lontana
+async function fetchStations(){
+  const r=await fetch(LIVE_URL); if(!r.ok) throw new Error('winds.mobi HTTP '+r.status); return r.json();
+}
+async function fetchHistory(id){
+  const r=await fetch('https://winds.mobi/api/2.3/stations/'+encodeURIComponent(id)+'/historic/?duration='+HIST_SECS);
+  if(!r.ok) throw new Error('winds.mobi storico HTTP '+r.status); return r.json();
+}
+function haversine(lat1,lon1,lat2,lon2){const R=6371,d=Math.PI/180,a=Math.sin((lat2-lat1)*d/2)**2+Math.cos(lat1*d)*Math.cos(lat2*d)*Math.sin((lon2-lon1)*d/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
+function provOf(st){return String(st._id).split('-')[0];}
+function stAge(st,nowMs){const t=st.last&&st.last._id; return isNum(t)? Math.max(0,(nowMs/1000-t)/60) : null;}
+function freshness(st,nowMs){const a=stAge(st,nowMs); if(a===null) return 'nd'; const lim=FRESH_MIN[provOf(st)]||20; return a<=lim?'ok':(a<=DROP_MIN?'old':'stale');}
+// Stazioni più vicine a un decollo (distanza + differenza di quota), con flag "rappresentativa"
+function pickStations(spot, stations, nowMs){
+  const out=[];
+  for(const st of stations){
+    const l=st.last; if(!l||!isNum(l['w-avg'])) continue; if(!st.loc||!st.loc.coordinates) continue;
+    const [lo,la]=st.loc.coordinates; const dist=haversine(spot.lat,spot.lon,la,lo); if(dist>LIST_DIST_KM) continue;
+    const dAlt=(st.alt||0)-spot.alt; const fr=freshness(st,nowMs);
+    out.push({st, dist, dAlt, score:dist+Math.abs(dAlt)/150, rep: dist<=REP_DIST_KM && Math.abs(dAlt)<=REP_DALT_M, fresh:fr, age:stAge(st,nowMs), prov:provOf(st)});
+  }
+  out.sort((a,b)=>a.score-b.score);
+  return out;
+}
+// Valutazione di una misura reale rispetto al decollo
+function liveEval(spot, l, P){
+  const ws=l['w-avg'], wg=l['w-max'], wd=l['w-dir']; const why=[]; const add=(sev,txt)=>why.push({sev,txt});
+  let rel='n/d', off=null;
+  if(isNum(ws)){
+    if(ws>P.windMax) add(2,'vento forte misurato ('+Math.round(ws)+' km/h)'); else if(ws>P.windOk) add(1,'vento sostenuto ('+Math.round(ws)+' km/h)');
+  }
+  if(isNum(wg)){
+    if(wg>P.gustMax) add(2,'raffiche forti ('+Math.round(wg)+' km/h)'); else if(wg>P.gustWarn || (isNum(ws)&&wg-ws>15&&wg>20)) add(1,'raffiche fino a '+Math.round(wg)+' km/h');
+  }
+  if(isNum(ws)&&isNum(wd)){
+    off=offSector(wd,spot.dir);
+    if(ws<T.dirMinSpeed) rel='vento debole';
+    else if(off<=T.crossTol) rel='in asse';
+    else if(off<=T.rearDeg){ rel='di traverso'; add(1,'vento di traverso al decollo (da '+dirName(wd)+')'); }
+    else { rel='alle spalle'; add(ws>=12?2:1,'vento alle spalle, sottovento (da '+dirName(wd)+')'); }
+  }
+  const c=why.reduce((m,w)=>Math.max(m,w.sev),0);
+  if(c===0 && isNum(ws) && ws<3) why.push({sev:0,txt:'quasi calmo: decollo possibile solo con brezza/termica'});
+  return {c, why, rel, off, ws, wg, wd};
+}
+// Rischi non misurabili dalle stazioni al decollo (pioggia, temporali, Föhn): dal consenso dei modelli sull'ora corrente
+function hazardNow(r, nowKey){
+  const h=r.hours.find(x=>x&&x.time.slice(0,13)===nowKey); if(!h) return {c:0,why:[],h:null};
+  const keys=['pioggia','temporali','foehn']; let worst=0, texts=[];
+  const cls=[];
+  for(const id in h.per){ let m=0; for(const w of h.per[id].why) if(keys.includes(w.k)){ m=Math.max(m,w.sev); } cls.push(m); }
+  cls.sort((a,b)=>a-b); const c=cls.length? cls[Math.floor((cls.length-1)/2)+(cls.length%2?0:1)] : 0;
+  if(c>0){ const id=Object.keys(h.per).find(i=>h.per[i].why.some(w=>keys.includes(w.k)&&w.sev===c)); if(id) texts=h.per[id].why.filter(w=>keys.includes(w.k)&&w.sev>=1).map(w=>w.txt); }
+  return {c, why:texts, h};
+}
+// Stato "ora" di un decollo: le misure reali pesano più dei modelli per il vento
+function nowStatus(spot, picks, r, nowKey, P, isDay){
+  const hz = r? hazardNow(r,nowKey) : {c:0,why:[],h:null};
+  const rep=picks.filter(p=>p.rep&&p.fresh!=='stale'&&p.fresh!=='nd');
+  const eff=p=>p.score+(p.fresh==='old'?OLD_PENALTY:0);
+  const best = rep.slice().sort((a,b)=>eff(a)-eff(b))[0] || null;
+  let src='nessuno', ev=null;
+  if(best){ ev=liveEval(spot,best.st.last,P); src = best.fresh==='ok'?'live':'vecchio'; }
+  let c=null, why=[];
+  if(ev){ c=Math.max(ev.c,hz.c); why=ev.why.filter(w=>w.sev>0||ev.c===0).map(w=>w.txt).concat(hz.why.map(t=>t+' (modelli)')); }
+  else if(hz.h){ // nessuna stazione rappresentativa: ripiego sul consenso dei modelli, dichiarato
+    c=hz.h.c; src='modello'; why=['nessuna stazione live rappresentativa: stima dei modelli'];
+  }
+  return {src, c, why, best, ev, hz, isDay};
+}
+// Andamento da storico (più recente per primo): confronto ultimi 30 min con 60–120 min fa
+function trendOf(hist, nowMs){
+  const pts=(hist||[]).filter(p=>isNum(p._id)&&isNum(p['w-avg'])).map(p=>({t:p._id*1000, a:p['w-avg'], g:isNum(p['w-max'])?p['w-max']:p['w-avg'], d:p['w-dir']})).sort((x,y)=>x.t-y.t);
+  if(pts.length<3) return {pts, label:'storico insufficiente', delta:null};
+  const avg=a=>a.length? a.reduce((s,x)=>s+x.a,0)/a.length : null;
+  const last=pts.filter(p=>p.t>=nowMs-30*60000), prev=pts.filter(p=>p.t>=nowMs-120*60000&&p.t<nowMs-60*60000);
+  const a1=avg(last.length?last:pts.slice(-2)), a0=avg(prev);
+  let label='stabile', delta=null;
+  if(a0!==null&&a1!==null){ delta=a1-a0; label = delta>3?'in aumento':(delta<-3?'in calo':'stabile'); } else label='andamento non calcolabile';
+  const gmax=Math.max(...pts.filter(p=>p.t>=nowMs-3*3600000).map(p=>p.g));
+  return {pts,label,delta,gmax};
+}
+function windClass(v){ if(!isNum(v)) return 'wn'; if(v<3) return 'w0'; if(v<10) return 'w1'; if(v<18) return 'w2'; if(v<25) return 'w3'; if(v<32) return 'w4'; return 'w5'; }
+// @@CORE-END
+</script>
+<script>
+// ---------------- UI ----------------
+const $=s=>document.querySelector(s);
+const QS=new URLSearchParams(location.search);
+const FORCE_DAY=QS.get('forza_giorno')==='1'; // SOLO per test: tratta l'ora corrente come di giorno
+const state={locs:null, ev:null, sel:null, fcAt:null, stations:null, liveAt:null, liveErr:null, hist:{}, histAt:{}, smn:null, picks:[], now:[]};
+const CACHE_KEY='vlt_cache_v1';
+const CL=['Volabile','Con riserva','Sconsigliato'];
+const NOWL=['Volabile ora','Marginale','Sconsigliato'];
+const CONF=['','bassa','media','alta'];
+const DOTS=['','●○○','●●○','●●●'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fx(v,d){ const n=parseFloat(v); return isFinite(n)? n.toFixed(d) : '–'; }
+function r0(v){ return isNum(v)? String(Math.round(v)) : '–'; }
+function dayLabel(d,di){ const dt=new Date(d+'T12:00:00'); return di===0?'Oggi':(di===1?'Domani':GIORNI[dt.getDay()]+' '+dt.getDate()); }
+function fmtT(d){ return d? d.toLocaleTimeString('it-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'}) : '–'; }
+function ageTxt(m){ if(m===null||m===undefined) return 'n/d'; if(m<1) return 'ora'; if(m<90) return Math.round(m)+' min fa'; return Math.round(m/60*10)/10+' h fa'; }
+function freshBadge(p){ const t={ok:'fresco',old:'dato vecchio',stale:'scaduto',nd:'n/d'}[p.fresh]; return '<span class="badge '+p.fresh+'">'+ageTxt(p.age)+(p.fresh==='ok'?'':' · '+t)+'</span>'; }
+
+// bussola: arco verde = settore di decollo, freccia = direzione verso cui soffia il vento
+function compass(spot, wd, size){
+  const pt=(deg,R)=>{const a=deg*Math.PI/180; return (32+R*Math.sin(a)).toFixed(1)+' '+(32-R*Math.cos(a)).toFixed(1);};
+  const [mn,mx]=spot.dir; const span=(mx-mn+360)%360;
+  let s='<svg class="compass" width="'+size+'" height="'+size+'" viewBox="0 0 64 64" role="img" aria-label="Direzione del vento rispetto al decollo">';
+  s+='<circle cx="32" cy="32" r="29" fill="var(--soft)" stroke="var(--line)"/>';
+  s+='<path d="M '+pt(mn,25)+' A 25 25 0 '+(span>180?1:0)+' 1 '+pt(mx,25)+'" fill="none" stroke="var(--g)" stroke-width="7" stroke-linecap="butt" opacity=".85"/>';
+  s+='<text x="32" y="9" text-anchor="middle" font-size="7" fill="var(--mut)" font-weight="700">N</text>';
+  if(isNum(wd)) s+='<g transform="rotate('+((wd+180)%360)+' 32 32)" style="color:var(--wc)"><path d="M32 13 L40 31 L34 28.5 L34 49 L30 49 L30 28.5 L24 31 Z" fill="currentColor" stroke="var(--card)" stroke-width="1.2"/></g>';
+  else s+='<text x="32" y="36" text-anchor="middle" font-size="12" fill="var(--mut)">–</text>';
+  return s+'</svg>';
+}
+function spark(tr, P){
+  const pts=tr.pts; if(!pts||pts.length<3) return '';
+  const W=300,H=46,pad=3, t1=Date.now(), t0=t1-HIST_SECS*1000;
+  const mx=Math.max(20,...pts.map(p=>p.g))*1.1;
+  const X=t=>pad+(W-2*pad)*(t-t0)/(t1-t0), Y=v=>H-pad-(H-2*pad)*v/mx;
+  const line=k=>pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p[k]).toFixed(1)).join(' ');
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Andamento del vento nelle ultime 3 ore">'+
+    '<line x1="0" x2="'+W+'" y1="'+Y(P.windOk).toFixed(1)+'" y2="'+Y(P.windOk).toFixed(1)+'" stroke="var(--y)" stroke-dasharray="3 4" opacity=".6"/>'+
+    '<path d="'+line('g')+'" fill="none" stroke="var(--wc)" stroke-width="1.5" opacity=".45"/>'+
+    '<path d="'+line('a')+'" fill="none" stroke="var(--wc)" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+}
+function isDayNow(k){
+  if(FORCE_DAY) return true;
+  const r=state.ev&&state.ev.res[k]; const h=r&&r.hours.find(x=>x&&x.time.slice(0,13)===state.ev.nowKey);
+  if(h&&h.isDay!==undefined&&h.isDay!==null) return h.isDay===1;
+  const hh=+state.ev?.nowKey?.slice(11,13); return isFinite(hh)? hh>=8&&hh<=17 : true;
+}
+function computeNow(){
+  const P=PROFILES[$('#profile').value]||PROFILES.standard; const nowMs=Date.now();
+  state.now=SPOTS.map((sp,k)=>{
+    const picks=state.stations? pickStations(sp,state.stations,nowMs) : [];
+    const r=state.ev? state.ev.res[k] : null;
+    const ns=nowStatus(sp,picks,r,state.ev? state.ev.nowKey : localKey(new Date()),P,isDayNow(k));
+    ns.picks=picks; ns.r=r; return ns;
+  });
+}
+function statusPill(ns){
+  if(ns.c===null) return '<span class="pill cn">Nessun dato</span>';
+  if(!ns.isDay) return '<span class="pill cn">🌙 Fuori orario</span>';
+  if(ns.src==='modello') return '<span class="pill c'+ns.c+'" title="nessuna misura: stima dei modelli">Stima modelli: '+CL[ns.c].toLowerCase()+'</span>';
+  return '<span class="pill c'+ns.c+'">'+NOWL[ns.c]+'</span>';
+}
+function renderNow(){
+  const P=PROFILES[$('#profile').value]||PROFILES.standard;
+  if(!state.stations && state.liveErr){ $('#now').innerHTML='<div class="card">Misure non disponibili: '+esc(state.liveErr)+'</div>'; return; }
+  if(!state.stations) return;
+  let h='';
+  state.now.forEach((ns,k)=>{
+    const sp=SPOTS[k], b=ns.best, l=b&&b.st.last;
+    const tr=b? trendOf(state.hist[b.st._id],Date.now()) : null;
+    h+='<article class="card now c'+(ns.isDay&&ns.c!==null?ns.c:'n')+'"><div class="hd"><div><div class="sn">'+esc(sp.nome)+'</div><div class="sm">'+esc(sp.zona)+' · '+sp.alt+' m · decollo '+sp.orient+(sp.ver?'':' · ⚑ da verificare')+'</div></div>'+statusPill(ns)+'</div>';
+    if(l){
+      const cls=windClass(l['w-avg']);
+      h+='<div class="body '+cls+'">'+compass(sp,l['w-dir'],84)+'<div><div class="big wv">'+r0(l['w-avg'])+'<small>km/h</small></div>'+
+        '<div class="kv">raffiche <span class="chip '+windClass(l['w-max'])+'">'+r0(l['w-max'])+'</span> · da <b>'+(isNum(l['w-dir'])?dirName(l['w-dir'])+' '+Math.round(l['w-dir'])+'°':'n/d')+'</b></div>'+
+        '<div class="kv">rispetto al decollo: <b>'+(ns.ev?ns.ev.rel:'n/d')+'</b></div></div></div>';
+      h+='<div class="sm">'+esc(b.st.short||b.st.name)+' · '+(PROV_NAME[b.prov]||b.prov)+' · '+b.dist.toFixed(1)+' km, '+(b.dAlt>=0?'+':'')+Math.round(b.dAlt)+' m · '+freshBadge(b)+(b.rep?'':' · <span class="badge">non rappresentativa</span>')+'</div>';
+      if(tr){ h+='<div class="'+cls+'">'+spark(tr,P)+'</div><div class="trend">Ultime 3 h: <b>'+tr.label+'</b>'+(isNum(tr.gmax)?' · raffica max '+Math.round(tr.gmax)+' km/h':'')+' <span style="opacity:.7">(linea tratteggiata = limite “ok” '+P.windOk+' km/h)</span></div>'; }
+      else h+='<div class="trend">Storico in caricamento…</div>';
+    } else h+='<div class="kv" style="margin:10px 0">Nessuna stazione con dati recenti vicino a questo decollo.</div>';
+    if(ns.src==='vecchio') h+='<div class="cmp bad">⚠ Dato non recente: valuta con cautela.</div>';
+    if(ns.src==='modello') h+='<div class="cmp bad">⚠ Stima dei soli modelli (nessuna misura rappresentativa).</div>';
+    if(b&&b.dist>1.5) h+='<div class="cmp">La stazione è a '+b.dist.toFixed(1)+' km dal decollo: valore indicativo, il vento locale può differire.</div>';
+    if(ns.why.length && ns.src!=='modello') h+='<ul class="why">'+ns.why.slice(0,3).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+    // confronto modello vs misura
+    const mh=ns.hz&&ns.hz.h;
+    if(l&&mh){ const dws=l['w-avg']-mh.ws, dwg=(l['w-max']||0)-mh.wg; const bad=Math.abs(dws)>8||dwg>10;
+      h+='<div class="cmp'+(bad?' bad':'')+'">Modello ora: '+r0(mh.ws)+'/'+r0(mh.wg)+' km/h da '+dirName(mh.wd)+' → misura '+r0(l['w-avg'])+'/'+r0(l['w-max'])+'.'+(bad?' I modelli si discostano molto dalla realtà: fidati della misura.':'')+'</div>'; }
+    const others=ns.picks.filter(p=>(!b||p.st._id!==b.st._id)&&p.dist<=10).slice(0,2);
+    if(others.length){ h+='<div class="sts">'+others.map(p=>{ const o=p.st.last; return '<div class="st '+windClass(o['w-avg'])+'"><div>'+compassMini(o['w-dir'])+'</div><div class="nm"><div>'+esc(p.st.short||p.st.name)+'</div><div class="sm">'+(PROV_NAME[p.prov]||p.prov)+' · '+p.dist.toFixed(1)+' km, '+(p.dAlt>=0?'+':'')+Math.round(p.dAlt)+' m · '+freshBadge(p)+'</div></div><div class="r"><span class="chip">'+r0(o['w-avg'])+'<small>/'+r0(o['w-max'])+'</small></span><div class="sm">'+(isNum(o['w-dir'])?dirName(o['w-dir']):'–')+'</div></div></div>'; }).join('')+'</div>'; }
+    h+='</article>';
+  });
+  $('#now').innerHTML=h;
+  const live=state.now.filter(n=>n.src==='live').length;
+  $('#nowSub').textContent=live+'/'+SPOTS.length+' decolli con stazione fresca';
+}
+function compassMini(wd){ if(!isNum(wd)) return '<span class="small">–</span>'; return '<svg width="28" height="28" viewBox="0 0 64 64" style="color:var(--wc)"><circle cx="32" cy="32" r="29" fill="var(--soft)" stroke="var(--line)"/><g transform="rotate('+((wd+180)%360)+' 32 32)"><path d="M32 8 L42 32 L34 28 L34 54 L30 54 L30 28 L22 32 Z" fill="currentColor"/></g></svg>'; }
+function renderScale(){
+  const L=[['w0','< 3'],['w1','3–10'],['w2','10–18'],['w3','18–25'],['w4','25–32'],['w5','> 32']];
+  $('#scale').innerHTML='<span>Scala vento (km/h):</span>'+L.map(x=>'<span class="'+x[0]+'"><i></i>'+x[1]+'</span>').join('');
+}
+function renderMatrix(){
+  const ev=state.ev; if(!ev) return; let h='<table class="mx"><thead><tr><th>Decollo</th>';
+  ev.dates.forEach((d,di)=>h+='<th>'+dayLabel(d,di)+'</th>'); h+='</tr></thead><tbody>';
+  ev.res.forEach((r,k)=>{
+    h+='<tr><td><div class="spn">'+esc(r.spot.nome)+(r.spot.ver?'':' <span title="dati del decollo da verificare">⚑</span>')+'</div><div class="spm">'+r.spot.alt+' m · '+r.spot.orient+'</div></td>';
+    r.days.forEach((d,di)=>{
+      const sel=state.sel&&state.sel.k===k&&state.sel.di===di?' sel':'';
+      if(d.c===null){ h+='<td><span class="dot cn" style="margin:auto" title="nessun dato"></span></td>'; return; }
+      let c=d.c, live=false, tip=CL[d.c]+' – fiducia '+CONF[d.conf], conf=DOTS[d.conf];
+      const ns=state.now[k];
+      if(di===0 && ns && ns.isDay && ns.c!==null && ns.src!=='modello'){ c=ns.c; live=true; tip='ORA (misura reale): '+NOWL[ns.c]; conf='LIVE'; }
+      h+='<td><button class="cell'+sel+'" data-k="'+k+'" data-di="'+di+'" title="'+tip+'" aria-label="'+esc(r.spot.nome)+' '+dayLabel(d.date,di)+': '+CL[c]+'"><span class="dot c'+c+(live?' live':'')+'" style="'+(d.past&&!live?'opacity:.45':'')+'"></span><span class="conf">'+conf+'</span></button></td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>'; $('#matrix').innerHTML=h;
+  document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{ state.sel={k:+b.dataset.k, di:+b.dataset.di}; renderMatrix(); renderDetail(state.sel.k,state.sel.di); $('#detail').scrollIntoView({behavior:'smooth',block:'start'}); });
+}
+function arrowTxt(d){ return isNum(d)?'<span style="display:inline-block;transform:rotate('+((d+180)%360)+'deg)">↑</span>':''; }
+function renderDetail(k,di){
+  const r=state.ev.res[k], d=r.days[di], sp=r.spot; const el=$('#detail'); el.hidden=false;
+  const hrs=r.hours.filter(h=>h&&h.date===d.date&&h.h>=8&&h.h<=18);
+  let h='<div class="hd"><div><div class="sn">'+esc(sp.nome)+' – '+dayLabel(d.date,di)+' '+d.date.split('-').reverse().join('.')+'</div><div class="sm">Previsione modelli, finestra 10–17h</div></div><span class="pill c'+d.c+'">'+CL[d.c]+'</span></div>';
+  h+='<div class="sm" style="margin-top:6px">Fiducia '+CONF[d.conf]+' '+DOTS[d.conf]+(d.past?' · finestra di volo già passata':'')+'</div>';
+  const lines = d.c===0 ? d.pos.concat(d.reasons) : d.reasons.concat(d.pos);
+  h+='<ul class="why">'+lines.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  h+='<div class="hours">'+hrs.map(x=>'<div class="hr c'+x.c+' '+windClass(x.ws)+'"><div class="t">'+x.h+':00</div><div class="v">'+Math.round(x.ws)+'</div><div class="s">raff. '+Math.round(x.wg)+'</div><div>'+arrowTxt(x.wd)+' '+dirName(x.wd)+'</div><div class="s">'+(x.pr>0?x.pr.toFixed(1):'0')+' mm</div><div class="s">base '+(isNum(x.base)?Math.round(x.base/50)*50:'–')+'</div></div>').join('')+'</div>';
+  h+='<div class="small">Colore in alto = consenso dei modelli; vento medio/raffica da '+(hrs[0]?MODELS.find(m=>m.id===hrs[0].prim).nome:'–')+'. Base = base nubi stimata (m s.l.m.). Ora svizzera.</div>';
+  h+='<div class="stt scroll" style="margin-top:10px"><table class="mt"><thead><tr><th>Modello</th><th>Giudizio</th><th>Vento 10–17h</th><th>Raffica max</th><th>Pioggia</th></tr></thead><tbody>';
+  for(const m of MODELS){
+    const wh=r.hours.filter(x=>x&&x.date===d.date&&x.h>=T.windowStart&&x.h<=T.windowEnd&&x.per[m.id]);
+    if(!wh.length){ h+='<tr><td>'+m.nome+'</td><td colspan="4" class="small" style="text-align:left">non disponibile per questo giorno</td></tr>'; continue; }
+    const loc=state.locs[k]; const ws=wh.map(x=>loc.hourly['wind_speed_10m_'+m.id][x.i]), wg=wh.map(x=>loc.hourly['wind_gusts_10m_'+m.id][x.i]), pr=wh.map(x=>loc.hourly['precipitation_'+m.id][x.i]||0);
+    const c=d.perModel[m.id];
+    h+='<tr><td title="'+m.desc+'">'+m.nome+'</td><td>'+(c===undefined?'–':'<span class="pl c'+c+'"></span>')+'</td><td>'+fmtRange(ws)+' km/h</td><td>'+Math.round(Math.max(...wg.filter(isNum)))+' km/h</td><td>'+pr.reduce((a,b)=>a+b,0).toFixed(1)+' mm</td></tr>';
+  }
+  h+='</tbody></table></div>';
+  const g=hrs.find(x=>x.h===13)||hrs[0];
+  if(g&&g.g){ h+='<div class="small" style="margin-top:8px">Quota (mediana modelli, ore 13): 850 hPa '+(isNum(g.g.w850)?Math.round(g.g.w850)+' km/h da '+dirName(g.g.d850):'–')+' · 700 hPa '+(isNum(g.g.w700)?Math.round(g.g.w700)+' km/h da '+dirName(g.g.d700):'–')+' · ΔP Zurigo–Lugano '+(isNum(g.g.dp)?(g.g.dp>0?'+':'')+g.g.dp.toFixed(1)+' hPa':'–')+'</div>'; }
+  h+='<div class="small" style="margin-top:8px">Decollo: '+sp.lat.toFixed(4)+', '+sp.lon.toFixed(4)+' · '+sp.alt+' m · orientamento '+sp.orient+' · fonte: '+esc(sp.fonte)+' <span class="badge '+(sp.ver?'ok':'old')+'">'+(sp.ver?'verificato':'da verificare')+'</span>'+(sp.note?'<br>'+esc(sp.note):'')+'</div>';
+  el.innerHTML=h;
+}
+function renderAllStations(){
+  if(!state.stations) return; const nowMs=Date.now();
+  const rows=state.stations.filter(s=>s.last&&isNum(s.last['w-avg'])).map(s=>({s,p:{fresh:freshness(s,nowMs),age:stAge(s,nowMs)}})).sort((a,b)=>(b.s.alt||0)-(a.s.alt||0));
+  $('#allst').innerHTML='<table class="stt"><thead><tr><th>Stazione</th><th>Fonte</th><th>Quota</th><th>Dir.</th><th>Vento</th><th>Raff.</th><th>Dato</th></tr></thead><tbody>'+rows.map(({s,p})=>'<tr class="'+windClass(s.last['w-avg'])+'"><td>'+esc(s.short||s.name)+'</td><td>'+(PROV_NAME[provOf(s)]||provOf(s))+'</td><td>'+(s.alt??'–')+' m</td><td>'+arrowTxt(s.last['w-dir'])+' '+dirName(s.last['w-dir'])+'</td><td><span class="chip">'+r0(s.last['w-avg'])+'</span></td><td>'+r0(s.last['w-max'])+'</td><td>'+freshBadge(p)+'</td></tr>').join('')+'</tbody></table><div class="small">km/h. Fonte: winds.mobi. Dato scaduto = oltre il limite di freschezza del fornitore.</div>';
+}
+function renderHeader(){
+  const el=$('#hdrLive'), pu=$('#pulse'); const now=Date.now();
+  if(state.liveAt){ const m=(now-state.liveAt)/60000; el.textContent='Misure '+fmtT(new Date(state.liveAt))+' ('+ageTxt(m)+')'; pu.className='pulse'+(m>LIVE_REFRESH_MIN*3?' off':''); }
+  else if(state.liveErr){ el.textContent='Misure non disponibili'; pu.className='pulse bad'; }
+  if(state.liveErr && state.liveAt) pu.className='pulse bad';
+  $('#hdrFc').textContent=state.fcAt? '· modelli '+fmtT(state.fcAt) : '';
+}
+function renderAll(){ computeNow(); renderNow(); renderMatrix(); renderAllStations(); if(state.sel&&state.ev) renderDetail(state.sel.k,state.sel.di); renderHeader(); }
+
+async function loadHistories(){
+  const ids=[...new Set(state.now.map(n=>n.best&&n.best.st._id).filter(Boolean))]; const now=Date.now();
+  const todo=ids.filter(id=>!state.histAt[id]||now-state.histAt[id]>10*60000);
+  if(!todo.length) return;
+  await Promise.allSettled(todo.map(async id=>{ state.hist[id]=await fetchHistory(id); state.histAt[id]=Date.now(); }));
+  renderNow();
+}
+async function loadLive(){
+  try{ state.stations=await fetchStations(); state.liveAt=Date.now(); state.liveErr=null; }
+  catch(e){ state.liveErr=e.message; }
+  renderAll(); loadSMN(); loadHistories();
+}
+async function loadForecast(force){
+  try{
+    let cached=null; try{ cached=JSON.parse(localStorage.getItem(CACHE_KEY)||'null'); }catch(e){}
+    if(!force && cached && Date.now()-cached.t < FORECAST_REFRESH_MIN*60000){ state.locs=cached.d; state.fcAt=new Date(cached.t); }
+    else { state.locs=await fetchForecast(); state.fcAt=new Date(); try{ localStorage.setItem(CACHE_KEY, JSON.stringify({t:Date.now(), d:state.locs})); }catch(e){} }
+    state.ev=evaluateAll(state.locs, $('#profile').value, new Date());
+    if(!state.sel){ const k=SPOTS.findIndex(s=>s.id===QS.get('spot')); if(k>=0) state.sel={k, di:Math.min(+(QS.get('giorno')||0), FORECAST_DAYS-1)}; }
+  }catch(e){ $('#matrix').innerHTML='<div class="small" style="padding:10px">Previsioni non disponibili: '+esc(e.message)+'</div>'; }
+  renderAll(); renderFoehn();
+}
+async function loadSMN(){ try{ state.smn=await fetchSMN(); }catch(e){ state.smn=null; } renderFoehn(); }
+function renderFoehn(){
+  const smn=state.smn; let f='';
+  const k=smn&&smn.KLO, l=smn&&smn.LUG;
+  if(k&&l&&isFinite(+k.pp0qffs0)&&isFinite(+l.pp0qffs0)){
+    const dp=(+k.pp0qffs0)-(+l.pp0qffs0);
+    const lvl= dp>=T.foehnMax?'<b style="color:var(--r)">alto</b>':(dp>=T.foehnWarn?'<b style="color:var(--y)">moderato</b>':(dp<=-T.foehnWarn?'<b>sbarramento da sud (Stau): possibili piogge in Ticino</b>':'<b style="color:var(--g)">basso</b>'));
+    f+='<div>Ora: QFF Zurigo-Kloten '+k.pp0qffs0+' hPa − Lugano '+l.pp0qffs0+' hPa = <b>'+(dp>0?'+':'')+dp.toFixed(1)+' hPa</b> → rischio Föhn da nord '+lvl+'</div>';
+  } else f+='<div class="small">Misura di pressione non disponibile.</div>';
+  const ev=state.ev; if(ev){ const g=ev.res[0].hours; const rows=ev.dates.map((d,di)=>{ const v=g.filter(x=>x&&x.date===d&&x.h>=10&&x.h<=17).map(x=>x.g.dp).filter(isNum); return v.length? dayLabel(d,di)+': '+(Math.max(...v)>0?'+':'')+Math.max(...v).toFixed(1)+' hPa' : null; }).filter(Boolean);
+    f+='<div style="margin-top:6px">ΔP previsto (max 10–17h, mediana modelli): '+rows.join(' · ')+'</div>'; }
+  f+='<div class="small" style="margin-top:6px">Regola indicativa: ΔP ≥ +'+T.foehnWarn+' hPa possibile Föhn da nord (vento forte e turbolento in quota e nelle valli), ≥ +'+T.foehnMax+' hPa probabile. I modelli tendono a sovrastimare il ΔP con aria fredda a nord: il giudizio sui decolli lo considera solo con corrente da nord anche in quota.</div>';
+  $('#foehn').innerHTML=f;
+}
+function renderStatic(){
+  const P=PROFILES.standard, Q=PROFILES.prudente;
+  $('#method').innerHTML=`
+<p><b>Adesso (oggi, di giorno)</b>: per ogni decollo si usa la stazione <i>rappresentativa</i> più vicina (entro ${REP_DIST_KM} km e ${REP_DALT_M} m di dislivello, con dato fresco). Fresco = misura più recente di 25 min (MeteoSvizzera), 20 min (Holfuy, Pioupiou), 40 min (SLF), 70 min (METAR); oltre: “dato vecchio” (usato con avviso fino a ${DROP_MIN} min) poi scartato. Si applicano le stesse soglie di vento medio e raffiche, e la direzione misurata rispetto al settore del decollo (traverso / alle spalle). Pioggia, temporali e Föhn non si misurano al decollo: arrivano dal consenso dei modelli sull'ora corrente. Se non c'è nessuna stazione rappresentativa si ripiega sui modelli, dichiarandolo. Di notte lo stato è “fuori orario”.</p>
+<p><b>Previsioni</b>: Open-Meteo, 5 modelli (<b>ICON-CH1</b>, <b>ICON-CH2</b> MeteoSvizzera, <b>ICON-D2</b> DWD, <b>ECMWF IFS</b>, <b>GFS</b>), valutati ora per ora (soglie standard / prudente):</p>
+<ul>
+<li><b>Pioggia</b>: ≥ ${T.rainMax} mm/h rosso, ≥ ${T.rainWarn} mm/h giallo.</li>
+<li><b>Temporali</b>: CAPE ≥ ${T.capeMax} J/kg (o LI ≤ ${T.liMax} con CAPE ≥ ${T.capeWarn}) rosso; CAPE ≥ ${T.capeWarn} giallo.</li>
+<li><b>Vento medio</b> (10 m): &gt; ${P.windMax}/${Q.windMax} km/h rosso, &gt; ${P.windOk}/${Q.windOk} giallo.</li>
+<li><b>Raffiche</b>: &gt; ${P.gustMax}/${Q.gustMax} km/h rosso, &gt; ${P.gustWarn}/${Q.gustWarn} giallo (o raffica − media &gt; 15 km/h).</li>
+<li><b>Direzione</b> (vento ≥ ${T.dirMinSpeed} km/h): oltre ${T.crossTol}° dal settore = traverso (giallo); oltre ${T.rearDeg}° = alle spalle (rosso se ≥ 12 km/h).</li>
+<li><b>Vento in quota</b> (mediana modelli): 850 hPa &gt; ${P.w850Max}/${Q.w850Max} rosso, &gt; ${P.w850Warn}/${Q.w850Warn} giallo; 700 hPa &gt; ${P.w700Max}/${Q.w700Max} rosso, &gt; ${P.w700Warn}/${Q.w700Warn} giallo.</li>
+<li><b>Föhn da nord</b>: ΔP Zurigo-Kloten − Lugano ≥ ${T.foehnWarn} hPa <i>e</i> corrente da nord a 850/700 hPa ≥ ${T.northFlowWarn} km/h giallo; ≥ ${T.foehnMax} hPa e ≥ ${T.northFlowMax} km/h rosso; N a 700 hPa ≥ ${T.northUpperMax} km/h sempre rosso.</li>
+<li><b>Nubi</b>: base stimata = quota + 125 m × (T − Td); sotto decollo + ${T.baseMarginMax} m con nubi basse ≥ 50 % rosso; sotto + ${T.baseMarginWarn} m giallo; nubi basse ≥ ${T.lowCloudWarn} % giallo.</li>
+</ul>
+<p><b>Consenso orario</b>: mediana dei giudizi dei modelli (a parità il più prudente). <b>Giudizio del giorno</b> (${T.windowStart}–${T.windowEnd+1}h, ore di luce): verde con almeno ${T.minGoodHours} ore verdi, giallo con almeno ${T.minGoodHours} ore verdi o gialle, altrimenti rosso. <b>Fiducia</b>: accordo tra modelli (●●● richiede almeno 3 modelli concordi; dal 4° giorno al massimo media). La <b>termica</b> è solo informativa.</p>
+<p><b>Limiti</b>: le stazioni misurano in un punto (a volte non è il decollo) e i dati possono essere in ritardo; i modelli non vedono brezze locali, rotori, inversioni e nebbie; il vento a 10 m è un'approssimazione. Controlla sempre le condizioni sul posto, webcam, bollettini e DABS.</p>`;
+  $('#spotsInfo').innerHTML='<table class="stt"><thead><tr><th>Decollo</th><th>Quota</th><th>Orient.</th><th>Fonte</th></tr></thead><tbody>'+
+    SPOTS.map(s=>'<tr><td>'+esc(s.nome)+'<br><span class="small">'+s.lat.toFixed(4)+', '+s.lon.toFixed(4)+'</span></td><td>'+s.alt+' m</td><td>'+s.orient+'</td><td style="text-align:left">'+esc(s.fonte)+' <span class="badge '+(s.ver?'ok':'old')+'">'+(s.ver?'verificato':'da verificare')+'</span>'+(s.note?'<br><span class="small">'+esc(s.note)+'</span>':'')+'</td></tr>').join('')+
+    '</tbody></table><p>Non inclusi (fonti non verificabili): Gola di Lago, San Salvatore, Monte Brè, Predelp.</p>';
+  $('#burnair').innerHTML='<p><b>burnair</b> (burnair Map, <a href="https://www.burnair.ch/portfolio-item/burnair-map/" target="_blank" rel="noopener">burnair.ch</a>) <b>non è integrata</b>: le sue condizioni d’uso (AGB, cifra 4.4) vietano il recupero automatico dei dati con software o script e la loro riproduzione in app di terzi senza autorizzazione scritta di burnair, e la mappa richiede un account (Free/Basic/Premium). Per questo qui compaiono solo fonti aperte. Molte stazioni della zona (MeteoSvizzera, Holfuy, Pioupiou…) sono comunque visibili sopra; la sovrapposizione esatta con burnair non è verificata. Apri burnair Map direttamente per confrontare.</p>';
+}
+function tick(){ renderHeader(); }
+function setOfflineBar(){
+  const off=!navigator.onLine;
+  const el=$('#offlineBar');
+  if(!el) return;
+  el.hidden=!off;
+  el.classList.toggle('show', off);
+}
+function init(){
+  renderStatic(); renderScale(); setOfflineBar();
+  if(FORCE_DAY) $('#testbanner').innerHTML='<div class="test">🧪 Modalità test <code>forza_giorno=1</code>: lo stato “adesso” è calcolato come se fosse giorno, con le misure reali. Non usare per decidere.</div>';
+  $('#btnRefresh').onclick=()=>{ loadLive(); loadForecast(true); };
+  $('#profile').onchange=()=>{ if(state.locs) state.ev=evaluateAll(state.locs,$('#profile').value,new Date()); renderAll(); };
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && state.liveAt && Date.now()-state.liveAt>LIVE_REFRESH_MIN*60000) loadLive(); });
+  window.addEventListener('online',()=>{ setOfflineBar(); loadLive(); loadForecast(true); });
+  window.addEventListener('offline', setOfflineBar);
+  setInterval(loadLive, LIVE_REFRESH_MIN*60000);
+  setInterval(()=>loadForecast(false), FORECAST_REFRESH_MIN*60000);
+  setInterval(tick, 30000);
+  loadLive(); loadForecast(false);
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{ document.documentElement.dataset.sw='ready'; }).catch(()=>{ document.documentElement.dataset.sw='error'; });
+  } else document.documentElement.dataset.sw='unsupported';
+}
+init();
+</script>
+</body>
+</html>
